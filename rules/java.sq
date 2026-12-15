@@ -1,0 +1,165 @@
+RULE 'java-files-delete'
+  WHEN CALLEE = 'Files.delete'
+  EMIT 'Deletes a file or an empty directory.';
+
+RULE 'java-files-delete-if-exists'
+  WHEN CALLEE = 'Files.deleteIfExists'
+  EMIT 'Deletes a file or an empty directory if it exists.';
+
+RULE 'java-files-move'
+  WHEN CALLEE = 'Files.move'
+  EMIT 'Can replace the destination. A failed non-atomic move can leave both paths present and the destination incomplete.';
+
+RULE 'java-files-copy'
+  WHEN CALLEE = 'Files.copy'
+  EMIT 'Can overwrite an existing target with REPLACE_EXISTING. An I/O error can leave the target incomplete.';
+
+RULE 'java-files-write'
+  WHEN CALLEE = 'Files.write'
+  EMIT 'Writes to a file and truncates it by default. An I/O error can leave the file partially written.';
+
+RULE 'java-files-write-string'
+  WHEN CALLEE = 'Files.writeString'
+  EMIT 'Truncates existing contents by default. An I/O error can leave the file partially written.';
+
+RULE 'java-files-create-directories'
+  WHEN CALLEE = 'Files.createDirectories'
+  EMIT 'Creates missing parent directories. A failure can leave some parents created even if the target is absent.';
+
+RULE 'java-files-set-posix-file-permissions'
+  WHEN CALLEE = 'Files.setPosixFilePermissions'
+  EMIT 'Replaces POSIX permissions. Users may gain or lose access to the file or directory.';
+
+RULE 'java-files-set-owner'
+  WHEN CALLEE = 'Files.setOwner'
+  EMIT 'Changing file ownership can revoke access for the previous owner.';
+
+RULE 'java-byte-buffer-allocate'
+  WHEN CALLEE = 'ByteBuffer.allocate'
+  EMIT 'Allocates the requested capacity on the Java heap. Large buffers can exhaust heap memory.';
+
+RULE 'java-byte-buffer-allocate-direct'
+  WHEN CALLEE = 'ByteBuffer.allocateDirect'
+  EMIT 'Large direct buffers can exhaust native memory even when the Java heap has space.';
+
+RULE 'java-system-arraycopy'
+  WHEN CALLEE = 'System.arraycopy'
+  EMIT 'An incompatible element can cause ArrayStoreException after earlier elements were copied to the destination.';
+
+RULE 'java-system-exit'
+  WHEN CALLEE = 'System.exit'
+  EMIT 'Starts JVM shutdown with the supplied exit code. Normal shutdown waits for registered shutdown hooks to finish.';
+
+RULE 'java-system-set-property'
+  WHEN CALLEE = 'System.setProperty'
+  EMIT 'Changes a JVM-wide system property. Code may still use a value cached at startup or on first access.';
+
+RULE 'java-system-clear-property'
+  WHEN CALLEE = 'System.clearProperty'
+  EMIT 'Removes a JVM-wide property. Later lookups can return null or fall back to a different default.';
+
+RULE 'java-mapper-read-value'
+  WHEN CALLEE = 'mapper.readValue'
+  EMIT 'If this is Jackson ObjectMapper, polymorphic settings can let JSON type information select a subtype.';
+
+RULE 'java-gson-from-json'
+  WHEN CALLEE = 'gson.fromJson'
+  EMIT 'Malformed input or a type mismatch can throw JsonSyntaxException. Empty input can return null.';
+
+RULE 'java-object-input-stream'
+  WHEN CALLEE = 'new ObjectInputStream'
+  EMIT 'Insecure deserialization risk if this stream later reads objects from untrusted data. Check the object input filter.';
+
+RULE 'java-system-set-in'
+  WHEN CALLEE = 'System.setIn'
+  EMIT 'Replaces standard input for the JVM. Existing readers can keep reading from the original stream.';
+
+RULE 'java-system-set-properties'
+  WHEN CALLEE = 'System.setProperties'
+  EMIT 'Replaces JVM-wide system properties. Properties absent from the replacement can disappear from later lookups.';
+
+RULE 'java-system-load-library'
+  WHEN CALLEE = 'System.loadLibrary'
+  EMIT 'Loads native code into the JVM. A native crash can bring down the entire process.';
+
+RULE 'java-class-for-name'
+  WHEN CALLEE = 'Class.forName'
+  EMIT 'Looks up a class or interface by name and can run its static initialization code.';
+
+RULE 'java-files-read-all-bytes'
+  WHEN CALLEE = 'Files.readAllBytes'
+  EMIT 'Reads an entire file into a byte array, which can exhaust memory for large files.';
+
+RULE 'java-files-new-output-stream'
+  WHEN CALLEE = 'Files.newOutputStream'
+  EMIT 'Opens a file for writing and truncates it if no options are given. Close the stream when done.';
+
+RULE 'java-files-list'
+  WHEN CALLEE = 'Files.list'
+  EMIT 'Returns a stream of directory entries that holds the directory open until the stream is closed.';
+
+RULE 'java-object-output-stream'
+  WHEN CALLEE = 'new ObjectOutputStream'
+  EMIT 'Creates an object output stream and writes the serialization header to the underlying stream.';
+
+RULE 'java-files-walk'
+  WHEN CALLEE = 'Files.walk'
+  EMIT 'The walk stream can hold directories open. Use try-with-resources to close it even if traversal ends early.';
+
+RULE 'java-files-create-temp-file'
+  WHEN CALLEE = 'Files.createTempFile'
+  EMIT 'Creates a temporary file. Delete it when done or open it with DELETE_ON_CLOSE to request cleanup when closed.';
+
+RULE 'java-files-new-buffered-writer'
+  WHEN CALLEE = 'Files.newBufferedWriter'
+  EMIT 'Truncates an existing file when opened with default options. Close the writer to flush buffered text.';
+
+RULE 'java-files-new-directory-stream'
+  WHEN CALLEE = 'Files.newDirectoryStream'
+  EMIT 'Keeps the directory open until the stream is closed, even if iteration stops early.';
+
+RULE 'java-files-read-all-lines'
+  WHEN CALLEE = 'Files.readAllLines'
+  EMIT 'Loads every line into memory at once, which can exhaust heap memory for large files.';
+
+RULE 'java-file-output-stream'
+  WHEN CALLEE = 'new FileOutputStream'
+  EMIT 'Opening by path truncates an existing file unless append is enabled. Close the stream to release the file handle.';
+
+RULE 'java-system-set-out'
+  WHEN CALLEE = 'System.setOut'
+  EMIT 'Redirects JVM-wide standard output. Later writes through System.out can go to a different destination.';
+
+RULE 'java-system-set-err'
+  WHEN CALLEE = 'System.setErr'
+  EMIT 'Redirects JVM-wide standard error. Later diagnostics sent to System.err can go to a different destination.';
+
+RULE 'java-locale-set-default'
+  WHEN CALLEE = 'Locale.setDefault'
+  EMIT 'Changes the JVM-wide locale default. Code using that default can parse or format the same values differently.';
+
+RULE 'java-time-zone-set-default'
+  WHEN CALLEE = 'TimeZone.setDefault'
+  EMIT 'Changes the JVM-wide time zone default, which can change how code using that default interprets local times.';
+
+RULE 'java-thread-sleep'
+  WHEN CALLEE = 'Thread.sleep'
+  EMIT 'Pauses the calling thread while retaining its monitors. Other threads waiting for those monitors stay blocked.';
+
+RULE 'java-executors-new-fixed-thread-pool'
+  WHEN CALLEE = 'Executors.newFixedThreadPool'
+  EMIT 'Uses an unbounded task queue. If tasks arrive faster than workers finish them, queued tasks can exhaust memory.';
+
+RULE 'java-completable-future-run-async'
+  WHEN CALLEE = 'CompletableFuture.runAsync'
+  EMIT 'When the default executor uses the common ForkJoinPool, blocking work can delay unrelated tasks in that pool.';
+
+-- These calls have no argument handoff. Review them with CALLS.
+
+RULE 'java-thread-interrupted'
+  WHEN CALLEE = 'Thread.interrupted'
+  EMIT 'Reads and clears the current interrupt flag. Ignoring the result can swallow a cancellation request.';
+
+RULE 'java-system-gc'
+  WHEN CALLEE = 'System.gc'
+  EMIT 'Requests garbage collection. A collection can pause application threads and increase latency.';

@@ -1,0 +1,209 @@
+RULE 'python-os-remove'
+  WHEN CALLEE = 'os.remove'
+  EMIT 'Removes the file or symbolic link at the given path. Callers using that path lose access to the entry.';
+
+RULE 'python-os-rmdir'
+  WHEN CALLEE = 'os.rmdir'
+  EMIT 'Removes an empty directory.';
+
+RULE 'python-shutil-rmtree'
+  WHEN CALLEE = 'shutil.rmtree'
+  EMIT 'Deletes the directory tree. A failure partway through removal can leave only some files intact.';
+
+RULE 'python-os-replace'
+  WHEN CALLEE = 'os.replace'
+  EMIT 'Renames a file or directory. An existing destination file can be replaced without warning.';
+
+RULE 'python-os-fsync'
+  WHEN CALLEE = 'os.fsync'
+  EMIT 'Flush buffered Python file objects first. Data still held in those buffers can be lost on a crash.';
+
+RULE 'python-os-putenv'
+  WHEN CALLEE = 'os.putenv'
+  EMIT 'Changes the process environment. Reads through os.environ can still see the old value.';
+
+RULE 'python-os-unsetenv'
+  WHEN CALLEE = 'os.unsetenv'
+  EMIT 'Removes a variable from the process environment. Reads through os.environ can still see the removed value.';
+
+RULE 'python-os-exit'
+  WHEN CALLEE = 'os._exit'
+  EMIT 'Exits the process without running cleanup handlers or flushing standard I/O buffers.';
+
+RULE 'python-ctypes-create-string-buffer'
+  WHEN CALLEE = 'ctypes.create_string_buffer'
+  EMIT 'Allocates a mutable C character buffer. Leave room for the terminating NUL when sizing it for a C string.';
+
+RULE 'python-ctypes-memmove'
+  WHEN CALLEE = 'ctypes.memmove'
+  EMIT 'Copies bytes between regions that may overlap. Both regions must be valid for the full byte count.';
+
+RULE 'python-ctypes-memset'
+  WHEN CALLEE = 'ctypes.memset'
+  EMIT 'Fills memory with a repeated byte. The destination must be writable for the full byte count.';
+
+RULE 'python-mmap'
+  WHEN CALLEE = 'mmap.mmap'
+  EMIT 'Creates a file-backed or anonymous memory mapping. A write-through mapping can change the backing file.';
+
+RULE 'python-os-kill'
+  WHEN CALLEE = 'os.kill'
+  EMIT 'A terminating signal can stop the target process before it saves pending work.';
+
+RULE 'python-os-unlink'
+  WHEN CALLEE = 'os.unlink'
+  EMIT 'Removes the file or symbolic link at the given path. Callers using that path lose access to the entry.';
+
+RULE 'python-os-chmod'
+  WHEN CALLEE = 'os.chmod'
+  EMIT 'Changing permission bits can deny reads, writes, or execution to callers that previously had access.';
+
+RULE 'python-pickle-load'
+  WHEN CALLEE = 'pickle.load'
+  EMIT 'Insecure deserialization risk with untrusted streams. Pickle can run code while restoring objects.';
+
+RULE 'python-pickle-loads'
+  WHEN CALLEE = 'pickle.loads'
+  EMIT 'Insecure deserialization risk with untrusted bytes. Pickle can run code while restoring objects.';
+
+RULE 'python-pickle-unpickler'
+  WHEN CALLEE = 'pickle.Unpickler'
+  EMIT 'Creates a reader for a binary pickle stream. Insecure deserialization risk if its load method reads untrusted data.';
+
+RULE 'python-marshal-load'
+  WHEN CALLEE = 'marshal.load'
+  EMIT 'Reads one marshalled value from an open binary file. Insecure deserialization risk with untrusted input.';
+
+RULE 'python-marshal-loads'
+  WHEN CALLEE = 'marshal.loads'
+  EMIT 'Reads one marshalled value from a bytes-like object. Insecure deserialization risk with untrusted input.';
+
+RULE 'python-yaml-load-all'
+  WHEN CALLEE = 'yaml.load_all'
+  EMIT 'Insecure deserialization risk if the loader permits arbitrary objects. Check the loader for every YAML document.';
+
+RULE 'python-yaml-full-load'
+  WHEN CALLEE = 'yaml.full_load'
+  EMIT 'FullLoader can construct Python-specific types. Check the result against the expected schema.';
+
+RULE 'python-yaml-full-load-all'
+  WHEN CALLEE = 'yaml.full_load_all'
+  EMIT 'A later document can fail after earlier results were consumed. Plan for partially processed input.';
+
+RULE 'python-yaml-unsafe-load'
+  WHEN CALLEE = 'yaml.unsafe_load'
+  EMIT 'Insecure deserialization risk with untrusted YAML. UnsafeLoader can construct arbitrary Python objects.';
+
+RULE 'python-yaml-unsafe-load-all'
+  WHEN CALLEE = 'yaml.unsafe_load_all'
+  EMIT 'Insecure deserialization risk with untrusted YAML. UnsafeLoader can build arbitrary Python objects from each document.';
+
+RULE 'python-yaml-loads'
+  WHEN CALLEE = 'yaml.loads'
+  EMIT 'Check which loader this YAML helper uses. The documented PyYAML entry point is yaml.load.';
+
+RULE 'python-joblib-load'
+  WHEN CALLEE = 'joblib.load'
+  EMIT 'Insecure deserialization risk with untrusted files. Joblib uses pickle and can run code while restoring objects.';
+
+RULE 'python-os-truncate'
+  WHEN CALLEE = 'os.truncate'
+  EMIT 'Sets the file length in bytes. Shortening the file discards data beyond the new end.';
+
+RULE 'python-os-chown'
+  WHEN CALLEE = 'os.chown'
+  EMIT 'Changing the owner or group can revoke access for users who relied on owner or group permissions.';
+
+RULE 'python-shutil-copyfile'
+  WHEN CALLEE = 'shutil.copyfile'
+  EMIT 'Overwrites existing contents. An error during copying can leave the destination incomplete.';
+
+RULE 'python-shelve-open'
+  WHEN CALLEE = 'shelve.open'
+  EMIT 'Insecure deserialization risk when reading values from an untrusted shelf. Shelve uses pickle by default.';
+
+RULE 'python-os-dup2'
+  WHEN CALLEE = 'os.dup2'
+  EMIT 'Duplicates a file descriptor onto a specified number. A different open descriptor at that number is closed first.';
+
+RULE 'python-os-setuid'
+  WHEN CALLEE = 'os.setuid'
+  EMIT 'Changes the process user ID. Later file operations can fail if the new identity lacks access.';
+
+RULE 'python-os-umask'
+  WHEN CALLEE = 'os.umask'
+  EMIT 'Changes the process-wide creation mask. Files created by other threads can get different permissions.';
+
+RULE 'python-ctypes-cdll'
+  WHEN CALLEE = 'ctypes.CDLL'
+  EMIT 'Native calls through this library release the GIL. Concurrent calls can race on shared native state.';
+
+RULE 'python-os-close'
+  WHEN CALLEE = 'os.close'
+  EMIT 'Closes a raw file descriptor. If a file object owns the descriptor, close the file object itself.';
+
+RULE 'python-tempfile-mkstemp'
+  WHEN CALLEE = 'tempfile.mkstemp'
+  EMIT 'Creates a temporary file. Close the returned descriptor and remove the file at the returned path when finished.';
+
+RULE 'python-os-open'
+  WHEN CALLEE = 'os.open'
+  EMIT 'Opening an existing regular file for writing with O_TRUNC discards its contents before any write.';
+
+RULE 'python-os-write'
+  WHEN CALLEE = 'os.write'
+  EMIT 'Can write fewer bytes than requested. Ignoring the returned byte count can leave data unwritten.';
+
+RULE 'python-os-ftruncate'
+  WHEN CALLEE = 'os.ftruncate'
+  EMIT 'Resizes the file behind the descriptor. Shortening it discards bytes beyond the new end.';
+
+RULE 'python-os-removedirs'
+  WHEN CALLEE = 'os.removedirs'
+  EMIT 'After removing the named directory, this can also delete its empty parents up to the first removal error.';
+
+RULE 'python-os-chdir'
+  WHEN CALLEE = 'os.chdir'
+  EMIT 'Changes the process working directory. Relative paths in other threads can resolve to different files.';
+
+RULE 'python-os-execv'
+  WHEN CALLEE = 'os.execv'
+  EMIT 'Replaces the running program on success. Unflushed application buffers can be lost.';
+
+RULE 'python-os-waitpid'
+  WHEN CALLEE = 'os.waitpid'
+  EMIT 'Can block until the process exits. WNOHANG avoids waiting on Unix. Windows ignores the options argument.';
+
+RULE 'python-os-set-blocking'
+  WHEN CALLEE = 'os.set_blocking'
+  EMIT 'Switching a pipe to blocking mode can stall callers that expect reads or writes to return immediately.';
+
+RULE 'python-signal-signal'
+  WHEN CALLEE = 'signal.signal'
+  EMIT 'Replaces the process signal handler. Calls outside the main thread of the main interpreter raise ValueError.';
+
+RULE 'python-gzip-decompress'
+  WHEN CALLEE = 'gzip.decompress'
+  EMIT 'Returns the full decompressed output in memory. Large expanded output can exhaust memory.';
+
+RULE 'python-multiprocessing-set-start-method'
+  WHEN CALLEE = 'multiprocessing.set_start_method'
+  EMIT 'Changes how the process starts children. Setting the start method again raises RuntimeError unless forced.';
+
+RULE 'python-subprocess-run'
+  WHEN CALLEE = 'subprocess.run'
+  EMIT 'Waits for the child to exit. Without a timeout, a hung child can block the caller indefinitely.';
+
+RULE 'python-resource-setrlimit'
+  WHEN CALLEE = 'resource.setrlimit'
+  EMIT 'Limits apply to the whole process. Lowering a hard limit can prevent an unprivileged process from restoring it.';
+
+-- These calls have no argument handoff. Review them with CALLS.
+
+RULE 'python-os-abort'
+  WHEN CALLEE = 'os.abort'
+  EMIT 'Abnormal termination skips Python cleanup handlers. A core dump may contain sensitive process data.';
+
+RULE 'python-gc-disable'
+  WHEN CALLEE = 'gc.disable'
+  EMIT 'Disables automatic cycle collection. Unreachable reference cycles can accumulate until collection resumes.';

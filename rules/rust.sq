@@ -1,0 +1,207 @@
+RULE 'rust-fs-remove-file'
+  WHEN CALLEE = 'std::fs::remove_file'
+  EMIT 'Removes a file at the given path.';
+
+RULE 'rust-fs-remove-dir'
+  WHEN CALLEE = 'std::fs::remove_dir'
+  EMIT 'Removes an empty directory.';
+
+RULE 'rust-fs-remove-dir-all'
+  WHEN CALLEE = 'std::fs::remove_dir_all'
+  EMIT 'Recursively removes a directory and its contents. An error can leave the tree partly removed.';
+
+RULE 'rust-fs-rename'
+  WHEN CALLEE = 'std::fs::rename'
+  EMIT 'Moves or renames a filesystem entry and can replace an existing destination.';
+
+RULE 'rust-fs-copy'
+  WHEN CALLEE = 'std::fs::copy'
+  EMIT 'Copies a file and overwrites the destination if it exists.';
+
+RULE 'rust-fs-write'
+  WHEN CALLEE = 'std::fs::write'
+  EMIT 'Replaces the file contents. Failure partway through a write can leave a truncated file.';
+
+RULE 'rust-fs-file-create'
+  WHEN CALLEE = 'std::fs::File::create'
+  EMIT 'Opens a file for writing and truncates it if it exists.';
+
+RULE 'rust-fs-file-set-len'
+  WHEN CALLEE = 'std::fs::File::set_len'
+  EMIT 'Shrinking the file discards data past the new end. Its cursor stays at the same offset.';
+
+RULE 'rust-fs-open-options-truncate'
+  WHEN CALLEE = 'std::fs::OpenOptions::truncate'
+  EMIT 'Setting this option to true discards existing contents when the file is successfully opened for writing.';
+
+RULE 'rust-io-buf-writer-new'
+  WHEN CALLEE = 'std::io::BufWriter::new'
+  EMIT 'Flush explicitly and check the result. Dropping the writer ignores flush errors and can lose buffered data.';
+
+RULE 'rust-env-set-current-dir'
+  WHEN CALLEE = 'std::env::set_current_dir'
+  EMIT 'Changes the working directory for the entire process, so relative paths can resolve to different files.';
+
+RULE 'rust-alloc-alloc'
+  WHEN CALLEE = 'std::alloc::alloc'
+  EMIT 'Allocates uninitialized memory with a nonzero layout size. Initialize the bytes before reading them.';
+
+RULE 'rust-alloc-alloc-zeroed'
+  WHEN CALLEE = 'std::alloc::alloc_zeroed'
+  EMIT 'Allocates zeroed memory with a nonzero layout size. Read it only as a type that permits an all-zero bit pattern.';
+
+RULE 'rust-alloc-realloc'
+  WHEN CALLEE = 'std::alloc::realloc'
+  EMIT 'Use the current layout and a nonzero new size. Use the result on success. Null leaves the old allocation valid.';
+
+RULE 'rust-alloc-dealloc'
+  WHEN CALLEE = 'std::alloc::dealloc'
+  EMIT 'Frees a live allocation from alloc, alloc_zeroed, or realloc. Pass its current size and alignment.';
+
+RULE 'rust-ptr-copy'
+  WHEN CALLEE = 'std::ptr::copy'
+  EMIT 'Copies elements between aligned ranges that may overlap. Keep the full source readable and destination writable.';
+
+RULE 'rust-ptr-copy-nonoverlapping'
+  WHEN CALLEE = 'std::ptr::copy_nonoverlapping'
+  EMIT 'Copies elements between disjoint, aligned ranges. Keep the full source readable and destination writable.';
+
+RULE 'rust-ptr-write-bytes'
+  WHEN CALLEE = 'std::ptr::write_bytes'
+  EMIT 'Repeats a byte across aligned, writable elements. Check that the bit pattern is valid for the type before reading.';
+
+RULE 'rust-process-exit'
+  WHEN CALLEE = 'std::process::exit'
+  EMIT 'Skips destructors on active stacks. Buffered writes and other cleanup can be lost.';
+
+RULE 'rust-process-child-kill'
+  WHEN CALLEE = 'std::process::Child::kill'
+  EMIT 'Forces a running child to exit. Its writes can be cut short and its cleanup code can be skipped.';
+
+RULE 'rust-process-child-wait'
+  WHEN CALLEE = 'std::process::Child::wait'
+  EMIT 'Can block indefinitely if the child never exits. Closes child stdin if this handle still owns it.';
+
+RULE 'rust-thread-sleep'
+  WHEN CALLEE = 'std::thread::sleep'
+  EMIT 'Blocks the current thread for at least the requested duration. In async code it stalls the executor thread.';
+
+RULE 'rust-thread-park-timeout'
+  WHEN CALLEE = 'std::thread::park_timeout'
+  EMIT 'Blocks the current thread but can return early without a notification. Recheck the wait condition after waking.';
+
+RULE 'rust-thread-join-handle-join'
+  WHEN CALLEE = 'std::thread::JoinHandle::join'
+  EMIT 'Blocks until the target thread exits. Joining the current thread can deadlock or panic.';
+
+RULE 'rust-mpsc-sync-channel'
+  WHEN CALLEE = 'std::sync::mpsc::sync_channel'
+  EMIT 'While connected, sends block on a full queue. At zero capacity, a send waits for a matching receive.';
+
+RULE 'rust-serde-json-from-str'
+  WHEN CALLEE = 'serde_json::from_str'
+  EMIT 'Malformed JSON or a type mismatch returns an error. Unwrapping it can panic.';
+
+RULE 'rust-serde-json-from-slice'
+  WHEN CALLEE = 'serde_json::from_slice'
+  EMIT 'Invalid UTF-8, malformed JSON or incompatible field types can return an error. Unwrapping it can panic.';
+
+RULE 'rust-serde-yaml-from-str'
+  WHEN CALLEE = 'serde_yaml::from_str'
+  EMIT 'Invalid YAML or a type mismatch returns an error. Unwrapping it can panic.';
+
+RULE 'rust-bincode-deserialize'
+  WHEN CALLEE = 'bincode::deserialize'
+  EMIT 'The bytes carry no schema. Incompatible versions or types can produce incorrect values or decoding errors.';
+
+RULE 'rust-mem-forget'
+  WHEN CALLEE = 'std::mem::forget'
+  EMIT 'Consumes a value without running its destructor, so resources it owns can remain allocated or open.';
+
+RULE 'rust-mem-manually-drop-new'
+  WHEN CALLEE = 'std::mem::ManuallyDrop::new'
+  EMIT 'Suppresses automatic destruction. Resources can leak unless you drop the value or recover it for normal cleanup.';
+
+RULE 'rust-box-into-raw'
+  WHEN CALLEE = 'std::boxed::Box::into_raw'
+  EMIT 'Transfers Box ownership to the caller. Rebuild and drop the Box to destroy the value and free its storage.';
+
+RULE 'rust-box-from-raw'
+  WHEN CALLEE = 'std::boxed::Box::from_raw'
+  EMIT 'Takes ownership of a non-null, aligned pointer to a valid value. Match the Box layout and global allocator.';
+
+RULE 'rust-cstring-into-raw'
+  WHEN CALLEE = 'std::ffi::CString::into_raw'
+  EMIT 'Transfers CString ownership. Keep the length unchanged and return the pointer to CString::from_raw for cleanup.';
+
+RULE 'rust-cstring-from-raw'
+  WHEN CALLEE = 'std::ffi::CString::from_raw'
+  EMIT 'Reclaims a live CString::into_raw pointer once. Keep the original string length.';
+
+RULE 'rust-fd-into-raw'
+  WHEN CALLEE = 'std::os::fd::IntoRawFd::into_raw_fd'
+  EMIT 'Returns a raw file descriptor as it consumes the object. If ownership transfers, close it or pass it to a new owner.';
+
+RULE 'rust-mem-maybe-uninit-assume-init'
+  WHEN CALLEE = 'std::mem::MaybeUninit::assume_init'
+  EMIT 'Extracts a value from MaybeUninit. First fully initialize the contents as a valid value of the target type.';
+
+RULE 'rust-ffi-cstr-from-ptr'
+  WHEN CALLEE = 'std::ffi::CStr::from_ptr'
+  EMIT 'Borrows a C string. Keep bytes through the null terminator readable in one allocation and unchanged for the borrow.';
+
+-- Raw storage, C strings and unchecked conversions
+
+RULE 'rust-slice-from-raw-parts'
+  WHEN CALLEE = 'std::slice::from_raw_parts'
+  EMIT 'Use a non-null aligned pointer to initialized elements in one allocation. Invalid bounds or lifetime cause UB.';
+
+RULE 'rust-slice-from-raw-parts-mut'
+  WHEN CALLEE = 'std::slice::from_raw_parts_mut'
+  EMIT 'Use a non-null aligned pointer to initialized elements in one allocation. Keep the range exclusive for the borrow.';
+
+RULE 'rust-vec-from-raw-parts'
+  WHEN CALLEE = 'Vec::from_raw_parts'
+  EMIT 'Vec owns the allocation. Match allocator, alignment, and original capacity. Length must fit the initialized range.';
+
+RULE 'rust-string-from-raw-parts'
+  WHEN CALLEE = 'String::from_raw_parts'
+  EMIT 'String takes ownership. Match the allocation layout and capacity. Keep the byte length in bounds and UTF-8 valid.';
+
+RULE 'rust-string-from-utf8-unchecked'
+  WHEN CALLEE = 'String::from_utf8_unchecked'
+  EMIT 'Unchecked UTF-8 conversion. The bytes must already be valid UTF-8. Use String::from_utf8 when validity is uncertain.';
+
+RULE 'rust-str-from-utf8-unchecked'
+  WHEN CALLEE = 'std::str::from_utf8_unchecked'
+  EMIT 'Unchecked UTF-8 conversion. The byte slice must already contain valid UTF-8. Use std::str::from_utf8 to validate it.';
+
+RULE 'rust-ffi-cstr-from-bytes-with-nul-unchecked'
+  WHEN CALLEE = 'std::ffi::CStr::from_bytes_with_nul_unchecked'
+  EMIT 'Unchecked C string conversion. The slice must have one null byte at the end and no interior null bytes.';
+
+RULE 'rust-ffi-cstring-from-vec-unchecked'
+  WHEN CALLEE = 'std::ffi::CString::from_vec_unchecked'
+  EMIT 'Unchecked C string conversion. The input must contain no null bytes. This call appends the terminator.';
+
+RULE 'rust-ptr-read'
+  WHEN CALLEE = 'std::ptr::read'
+  EMIT 'Reads a bitwise copy from aligned, initialized storage. For non-Copy types, treat only one copy as an owner.';
+
+RULE 'rust-ptr-write'
+  WHEN CALLEE = 'std::ptr::write'
+  EMIT 'Overwrites aligned storage without dropping the previous value. Release any resources the old value owns first.';
+
+RULE 'rust-ptr-drop-in-place'
+  WHEN CALLEE = 'std::ptr::drop_in_place'
+  EMIT 'Runs the destructor in place. The pointer must identify a valid value and the same value must not be dropped again.';
+
+-- These calls have no argument handoff. Review them with CALLS.
+
+RULE 'rust-process-abort'
+  WHEN CALLEE = 'std::process::abort'
+  EMIT 'Aborts the process without running destructors. Buffered output may be lost.';
+
+RULE 'rust-thread-park'
+  WHEN CALLEE = 'std::thread::park'
+  EMIT 'The thread may block indefinitely or wake spuriously. Recheck the condition after waking.';

@@ -1,0 +1,11 @@
+RULE 'serialization-yaml-load'
+  WHEN CALLEE = 'yaml.load'
+  EMIT 'Insecure deserialization risk if the YAML loader permits arbitrary object construction from untrusted data.';
+
+RULE 'serialization-yaml-parse'
+  WHEN CALLEE = 'YAML.parse'
+  EMIT 'The schema can convert plain text into dates, booleans or numbers. Check the resulting value types.';
+
+RULE 'serialization-json-parse'
+  WHEN CALLEE = 'JSON.parse'
+  EMIT 'JSON numbers can lose integer precision on conversion to JavaScript Number. Use strings for large exact IDs.';

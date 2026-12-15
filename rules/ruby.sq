@@ -1,0 +1,161 @@
+RULE 'ruby-file-delete'
+  WHEN CALLEE = 'File.delete'
+  EMIT 'Unlinks files at the given paths. Callers using those paths lose access to the entries.';
+
+RULE 'ruby-dir-rmdir'
+  WHEN CALLEE = 'Dir.rmdir'
+  EMIT 'Removes an empty directory.';
+
+RULE 'ruby-fileutils-rm-rf'
+  WHEN CALLEE = 'FileUtils.rm_rf'
+  EMIT 'Can delete directory trees and silently leave files behind if a removal fails.';
+
+RULE 'ruby-file-rename'
+  WHEN CALLEE = 'File.rename'
+  EMIT 'Moves or renames a filesystem entry and can replace an existing destination.';
+
+RULE 'ruby-file-write'
+  WHEN CALLEE = 'File.write'
+  EMIT 'With default options and no offset, truncates an existing file before writing the new data.';
+
+RULE 'ruby-file-truncate'
+  WHEN CALLEE = 'File.truncate'
+  EMIT 'Sets the file length in bytes. Shortening discards bytes past the new end and extending pads with zero bytes.';
+
+RULE 'ruby-file-chmod'
+  WHEN CALLEE = 'File.chmod'
+  EMIT 'Changing permission bits can deny reads, writes, or execution to callers that previously had access.';
+
+RULE 'ruby-dir-chdir'
+  WHEN CALLEE = 'Dir.chdir'
+  EMIT 'Changes the process working directory. Relative paths in other threads can resolve to different files.';
+
+RULE 'ruby-fiddle-malloc'
+  WHEN CALLEE = 'Fiddle.malloc'
+  EMIT 'Allocates native memory. Losing the address without freeing the allocation leaks memory.';
+
+RULE 'ruby-fiddle-realloc'
+  WHEN CALLEE = 'Fiddle.realloc'
+  EMIT 'Can move a native allocation. If it moves, using pointers to the old region can corrupt memory.';
+
+RULE 'ruby-fiddle-free'
+  WHEN CALLEE = 'Fiddle.free'
+  EMIT 'Frees native memory at the supplied address. Stop using pointers into the allocation after it is freed.';
+
+RULE 'ruby-process-exit-immediate'
+  WHEN CALLEE = 'Process.exit!'
+  EMIT 'Skips exit handlers and can lose buffered writes. Finish cleanup before terminating.';
+
+RULE 'ruby-process-kill'
+  WHEN CALLEE = 'Process.kill'
+  EMIT 'A terminating signal can stop the target processes before they save pending work.';
+
+RULE 'ruby-marshal-load'
+  WHEN CALLEE = 'Marshal.load'
+  EMIT 'Insecure deserialization risk with untrusted input. Marshal can run Ruby code while restoring objects.';
+
+RULE 'ruby-marshal-restore'
+  WHEN CALLEE = 'Marshal.restore'
+  EMIT 'Insecure deserialization risk with untrusted input. This alias of Marshal.load can run code during deserialization.';
+
+RULE 'ruby-yaml-load'
+  WHEN CALLEE = 'YAML.load'
+  EMIT 'Loads a YAML document through Psych. Psych 4 and later restrict which Ruby classes can be loaded by default.';
+
+RULE 'ruby-yaml-unsafe-load'
+  WHEN CALLEE = 'YAML.unsafe_load'
+  EMIT 'Insecure deserialization risk with untrusted YAML. This loader can restore arbitrary Ruby objects.';
+
+RULE 'ruby-psych-load'
+  WHEN CALLEE = 'Psych.load'
+  EMIT 'Loads a YAML document as Ruby values. Psych 4 and later restrict which Ruby classes can be loaded by default.';
+
+RULE 'ruby-io-sysopen'
+  WHEN CALLEE = 'IO.sysopen'
+  EMIT 'Opens a path and returns a raw file descriptor that the caller must arrange to close.';
+
+RULE 'ruby-io-for-fd'
+  WHEN CALLEE = 'IO.for_fd'
+  EMIT 'Wraps an existing file descriptor. Closing the IO object also closes the descriptor unless autoclose is disabled.';
+
+RULE 'ruby-tempfile-create'
+  WHEN CALLEE = 'Tempfile.create'
+  EMIT 'Creates a temporary file. Without a block, close the returned file and remove a named temporary file when finished.';
+
+RULE 'ruby-process-detach'
+  WHEN CALLEE = 'Process.detach'
+  EMIT 'Starts a Ruby thread that waits for the child to exit. Detaching many long-lived children can accumulate threads.';
+
+RULE 'ruby-process-waitpid'
+  WHEN CALLEE = 'Process.waitpid'
+  EMIT 'Without WNOHANG, the caller can block until a child exits or changes state. The wait can reap its exit status.';
+
+RULE 'ruby-process-setrlimit'
+  WHEN CALLEE = 'Process.setrlimit'
+  EMIT 'Omitting the hard limit sets it to the new soft limit. An unprivileged process may be unable to raise it again.';
+
+RULE 'ruby-signal-trap'
+  WHEN CALLEE = 'Signal.trap'
+  EMIT 'Replaces the process-wide action for a signal and can disable an existing shutdown handler.';
+
+RULE 'ruby-dir-chroot'
+  WHEN CALLEE = 'Dir.chroot'
+  EMIT 'Changes the process root. Absolute paths can stop resolving to files outside the new root.';
+
+RULE 'ruby-dir-mktmpdir'
+  WHEN CALLEE = 'Dir.mktmpdir'
+  EMIT 'Creates a temporary directory. Pass a block for automatic cleanup or remove the returned directory when finished.';
+
+RULE 'ruby-pstore-new'
+  WHEN CALLEE = 'PStore.new'
+  EMIT 'In-place writes can corrupt the store on I/O failure. Use ultra_safe where its atomic rename mode is supported.';
+
+RULE 'ruby-file-open'
+  WHEN CALLEE = 'File.open'
+  EMIT 'Opening an existing file in w or w+ mode discards its contents before any write.';
+
+RULE 'ruby-file-read'
+  WHEN CALLEE = 'File.read'
+  EMIT 'Without a length limit, reads the entire file into memory. Large files can exhaust memory.';
+
+RULE 'ruby-file-umask'
+  WHEN CALLEE = 'File.umask'
+  EMIT 'With an argument, changes the process-wide creation mask and can alter permissions on files from other threads.';
+
+RULE 'ruby-fileutils-cp-r'
+  WHEN CALLEE = 'FileUtils.cp_r'
+  EMIT 'Recursively copies files and can overwrite existing files at matching paths in the destination tree.';
+
+RULE 'ruby-io-copy-stream'
+  WHEN CALLEE = 'IO.copy_stream'
+  EMIT 'When the destination path names an existing file, its contents are discarded before copying starts.';
+
+RULE 'ruby-io-select'
+  WHEN CALLEE = 'IO.select'
+  EMIT 'With a nil or omitted timeout, the caller can wait indefinitely if none of the streams becomes ready.';
+
+RULE 'ruby-process-exec'
+  WHEN CALLEE = 'Process.exec'
+  EMIT 'On success, replaces the current process. Ruby cleanup code and exit handlers are skipped.';
+
+RULE 'ruby-env-replace'
+  WHEN CALLEE = 'ENV.replace'
+  EMIT 'Replaces the process environment. Variables left out of the new hash are removed for all threads.';
+
+RULE 'ruby-thread-kill'
+  WHEN CALLEE = 'Thread.kill'
+  EMIT 'Can stop a thread mid-operation and leave shared state partially updated.';
+
+RULE 'ruby-thread-handle-interrupt'
+  WHEN CALLEE = 'Thread.handle_interrupt'
+  EMIT 'Masking asynchronous interrupts can delay thread cancellation until the block ends.';
+
+-- These calls have no argument handoff. Review them with CALLS.
+
+RULE 'ruby-env-clear'
+  WHEN CALLEE = 'ENV.clear'
+  EMIT 'Deletes all process environment variables. Child processes may lose required configuration.';
+
+RULE 'ruby-gc-disable'
+  WHEN CALLEE = 'GC.disable'
+  EMIT 'Disables automatic garbage collection. Memory use can grow until collection resumes.';

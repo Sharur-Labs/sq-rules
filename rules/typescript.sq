@@ -1,0 +1,125 @@
+RULE 'typescript-deno-remove'
+  WHEN CALLEE = 'Deno.remove'
+  EMIT 'Removes a file or directory. The recursive option also deletes the contents of a directory tree.';
+
+RULE 'typescript-deno-remove-sync'
+  WHEN CALLEE = 'Deno.removeSync'
+  EMIT 'Synchronously removes a file or directory. The recursive option also deletes the contents of a directory tree.';
+
+RULE 'typescript-deno-truncate'
+  WHEN CALLEE = 'Deno.truncate'
+  EMIT 'Resizes a file. Omitting the length empties the file, and shortening it discards bytes beyond the new length.';
+
+RULE 'typescript-deno-truncate-sync'
+  WHEN CALLEE = 'Deno.truncateSync'
+  EMIT 'Synchronously resizes a file. Omitting the length empties it. Shortening it discards bytes beyond the new length.';
+
+RULE 'typescript-deno-create'
+  WHEN CALLEE = 'Deno.create'
+  EMIT 'Creates a file or discards its existing contents. Close the returned file handle after use.';
+
+RULE 'typescript-deno-create-sync'
+  WHEN CALLEE = 'Deno.createSync'
+  EMIT 'Synchronously creates a file or discards its existing contents. Close the returned file handle after use.';
+
+RULE 'typescript-deno-chdir'
+  WHEN CALLEE = 'Deno.chdir'
+  EMIT 'Changes the process working directory. Later relative paths may read or write different files.';
+
+RULE 'typescript-deno-env-delete'
+  WHEN CALLEE = 'Deno.env.delete'
+  EMIT 'Requires allow-env. Removing a variable can break configuration that later code expects to read.';
+
+RULE 'typescript-deno-exit'
+  WHEN CALLEE = 'Deno.exit'
+  EMIT 'Exits the process or closes the current worker. Pending asynchronous work can be lost.';
+
+RULE 'typescript-deno-kill'
+  WHEN CALLEE = 'Deno.kill'
+  EMIT 'Requires allow-run. Sends SIGTERM by default, which can stop the target process and interrupt its work.';
+
+RULE 'typescript-deno-write-file'
+  WHEN CALLEE = 'Deno.writeFile'
+  EMIT 'Writes bytes to a file and replaces existing contents by default.';
+
+RULE 'typescript-deno-write-text-file'
+  WHEN CALLEE = 'Deno.writeTextFile'
+  EMIT 'Writes text to a file and replaces existing contents by default.';
+
+RULE 'typescript-deno-env-set'
+  WHEN CALLEE = 'Deno.env.set'
+  EMIT 'Requires allow-env. New child processes may inherit the changed configuration.';
+
+RULE 'typescript-deno-rename'
+  WHEN CALLEE = 'Deno.rename'
+  EMIT 'Moves a file or directory and can replace an existing destination.';
+
+RULE 'typescript-deno-chmod'
+  WHEN CALLEE = 'Deno.chmod'
+  EMIT 'Changes file or directory permissions regardless of umask. This can grant or remove access.';
+
+RULE 'typescript-deno-chown'
+  WHEN CALLEE = 'Deno.chown'
+  EMIT 'Changing the owner or group can remove access from the previous owner or group under existing permissions.';
+
+RULE 'typescript-deno-umask'
+  WHEN CALLEE = 'Deno.umask'
+  EMIT 'A less restrictive process mask can expose newly created files or directories to other users.';
+
+RULE 'typescript-deno-permissions-request'
+  WHEN CALLEE = 'Deno.permissions.request'
+  EMIT 'Requests a Deno runtime permission and may prompt the user. Check the returned state before using the privileged API.';
+
+RULE 'typescript-deno-permissions-revoke'
+  WHEN CALLEE = 'Deno.permissions.revoke'
+  EMIT 'Revoking permission can make later operations that need it fail or prompt again. Check the returned state.';
+
+RULE 'typescript-deno-dlopen'
+  WHEN CALLEE = 'Deno.dlopen'
+  EMIT 'Native libraries run outside Deno permission checks. A native crash can terminate the entire process.';
+
+RULE 'typescript-deno-open'
+  WHEN CALLEE = 'Deno.open'
+  EMIT 'Opening a file with write and truncate empties it if it exists. Close the handle after use or declare it with using.';
+
+RULE 'typescript-deno-open-sync'
+  WHEN CALLEE = 'Deno.openSync'
+  EMIT 'Using write with truncate empties an existing file. Close the returned handle after use.';
+
+RULE 'typescript-deno-rename-sync'
+  WHEN CALLEE = 'Deno.renameSync'
+  EMIT 'Moves the source and can discard an existing destination file. A nonempty destination directory causes an error.';
+
+RULE 'typescript-deno-copy-file'
+  WHEN CALLEE = 'Deno.copyFile'
+  EMIT 'Copies file contents and permissions. If the destination file exists, its contents are overwritten.';
+
+RULE 'typescript-deno-write-file-sync'
+  WHEN CALLEE = 'Deno.writeFileSync'
+  EMIT 'Replaces the existing file contents by default. Set append to keep those bytes and add data at the end.';
+
+RULE 'typescript-deno-write-text-file-sync'
+  WHEN CALLEE = 'Deno.writeTextFileSync'
+  EMIT 'Replaces existing file contents by default. A system crash can lose data still buffered by the OS.';
+
+RULE 'typescript-deno-env-get'
+  WHEN CALLEE = 'Deno.env.get'
+  EMIT 'Requires allow-env. Logging the returned value can expose private configuration.';
+
+RULE 'typescript-deno-watch-fs'
+  WHEN CALLEE = 'Deno.watchFs'
+  EMIT 'Watches subdirectories by default. Close the watcher to stop receiving filesystem events and release its resources.';
+
+RULE 'typescript-deno-make-temp-dir'
+  WHEN CALLEE = 'Deno.makeTempDir'
+  EMIT 'Remove the directory when done. Otherwise temporary data can stay on disk and consume storage.';
+
+-- These calls have no argument handoff. Review them with CALLS.
+
+RULE 'typescript-deno-stdin-close'
+  WHEN CALLEE = 'Deno.stdin.close'
+  EMIT 'Closes standard input for the process. Other readers can no longer use the stream.';
+
+RULE 'typescript-deno-stdout-close'
+  WHEN CALLEE = 'Deno.stdout.close'
+  EMIT 'Closes standard output for the process. Subsequent writes can fail and diagnostics can be lost.';

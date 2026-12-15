@@ -1,0 +1,257 @@
+RULE 'c-unlink'
+  WHEN CALLEE = 'unlink'
+  EMIT 'Removes a file name. Open descriptors keep the file alive even after the last link is removed.';
+
+RULE 'c-rmdir'
+  WHEN CALLEE = 'rmdir'
+  EMIT 'Deletes the directory entry if the directory is empty. A nonempty directory causes the call to fail.';
+
+RULE 'c-renameat'
+  WHEN CALLEE = 'renameat'
+  EMIT 'Moves or renames a filesystem entry relative to directory descriptors and can replace an existing destination.';
+
+RULE 'c-truncate'
+  WHEN CALLEE = 'truncate'
+  EMIT 'Shrinking the file discards bytes beyond the new end. A length of zero discards all contents.';
+
+RULE 'c-chmod'
+  WHEN CALLEE = 'chmod'
+  EMIT 'Changes permission bits. Existing users can lose access and other users may gain access.';
+
+RULE 'c-chown'
+  WHEN CALLEE = 'chown'
+  EMIT 'Changing file ownership can revoke access for the former owner or group.';
+
+RULE 'c-chdir'
+  WHEN CALLEE = 'chdir'
+  EMIT 'Changes the working directory of the process, affecting relative path resolution.';
+
+RULE 'c-setenv'
+  WHEN CALLEE = 'setenv'
+  EMIT 'Sets a variable in the process environment and can overwrite its existing value.';
+
+RULE 'c-unsetenv'
+  WHEN CALLEE = 'unsetenv'
+  EMIT 'Removes process configuration. Future child processes can start without a required variable.';
+
+RULE 'c-malloc'
+  WHEN CALLEE = 'malloc'
+  EMIT 'Uninitialized memory allocation. Check for a null return and initialize the storage before reading it.';
+
+RULE 'c-calloc'
+  WHEN CALLEE = 'calloc'
+  EMIT 'Allocates space for the requested number of elements and sets every byte to zero. Handle a null return.';
+
+RULE 'c-realloc'
+  WHEN CALLEE = 'realloc'
+  EMIT 'Success invalidates the old pointer even if the address stays the same. Initialize added bytes before use.';
+
+RULE 'c-aligned-alloc'
+  WHEN CALLEE = 'aligned_alloc'
+  EMIT 'Allocates uninitialized storage. Choose a supported alignment and handle a null return.';
+
+RULE 'c-free'
+  WHEN CALLEE = 'free'
+  EMIT 'Releases storage. Pass null or the original pointer to a live allocation from a compatible allocator.';
+
+RULE 'c-memcpy'
+  WHEN CALLEE = 'memcpy'
+  EMIT 'Buffer overflow risk. Verify both ranges cover the byte count and do not overlap.';
+
+RULE 'c-memmove'
+  WHEN CALLEE = 'memmove'
+  EMIT 'Buffer overflow risk. Verify both ranges cover the byte count. Overlap is allowed.';
+
+RULE 'c-memset'
+  WHEN CALLEE = 'memset'
+  EMIT 'Writes the same byte throughout the requested range. The destination must be writable for the full byte count.';
+
+RULE 'c-mmap'
+  WHEN CALLEE = 'mmap'
+  EMIT 'Check for MAP_FAILED. Accessing whole mapped pages beyond the end of a backing file can raise SIGBUS.';
+
+RULE 'c-munmap'
+  WHEN CALLEE = 'munmap'
+  EMIT 'Unmaps pages. After success, pointers into those pages can no longer access that mapping.';
+
+RULE 'c-exit'
+  WHEN CALLEE = '_Exit'
+  EMIT 'Terminates the process and skips registered exit handlers. Buffered output may be lost.';
+
+RULE 'c-yaml-parser-load'
+  WHEN CALLEE = 'yaml_parser_load'
+  EMIT 'Loads the next YAML document. Release its data with yaml_document_delete when finished.';
+
+RULE 'c-json-loads'
+  WHEN CALLEE = 'json_loads'
+  EMIT 'Parses a null-terminated JSON string. Release the returned reference with json_decref.';
+
+RULE 'c-json-loadb'
+  WHEN CALLEE = 'json_loadb'
+  EMIT 'Parses JSON from a buffer of the given byte length. Release the returned reference with json_decref.';
+
+RULE 'c-fdopen'
+  WHEN CALLEE = 'fdopen'
+  EMIT 'Wraps an existing file descriptor in a stream. On success, close the stream to close the descriptor.';
+
+RULE 'c-freopen'
+  WHEN CALLEE = 'freopen'
+  EMIT 'Modes w and w+ truncate existing files. The original stream closes even if reopening fails.';
+
+RULE 'c-setvbuf'
+  WHEN CALLEE = 'setvbuf'
+  EMIT 'Sets stream buffering. Keep any buffer the stream uses valid until the stream closes.';
+
+RULE 'c-dup2'
+  WHEN CALLEE = 'dup2'
+  EMIT 'Duplicates a file descriptor to a specified number, replacing a different open descriptor at that number.';
+
+RULE 'c-fchdir'
+  WHEN CALLEE = 'fchdir'
+  EMIT 'Changes the working directory for the whole process. Relative paths in other threads can resolve elsewhere.';
+
+RULE 'c-umask'
+  WHEN CALLEE = 'umask'
+  EMIT 'Changes the process-wide creation mask. Other threads can create files with unexpected permissions.';
+
+RULE 'c-shm-unlink'
+  WHEN CALLEE = 'shm_unlink'
+  EMIT 'Removes a shared memory object name while existing references may keep the object alive.';
+
+RULE 'c-msync'
+  WHEN CALLEE = 'msync'
+  EMIT 'With MS_ASYNC, a successful call can return before dirty pages reach the backing file.';
+
+RULE 'c-fclose'
+  WHEN CALLEE = 'fclose'
+  EMIT 'Closes the stream. Check for flush errors and treat the stream as closed even on failure.';
+
+-- String storage, termination and formatting
+
+RULE 'c-strcpy'
+  WHEN CALLEE = 'strcpy'
+  EMIT 'Buffer overflow risk. Reserve space for the full source and its null terminator. The ranges must not overlap.';
+
+RULE 'c-strncpy'
+  WHEN CALLEE = 'strncpy'
+  EMIT 'Missing null terminator risk. If the source fills the count, the destination is left unterminated.';
+
+RULE 'c-strcat'
+  WHEN CALLEE = 'strcat'
+  EMIT 'Buffer overflow risk. The terminated destination needs room for the appended string and final null byte.';
+
+RULE 'c-strncat'
+  WHEN CALLEE = 'strncat'
+  EMIT 'Buffer overflow risk. The count limits appended bytes. Allow for existing text and a final null byte too.';
+
+RULE 'c-wcscpy'
+  WHEN CALLEE = 'wcscpy'
+  EMIT 'Buffer overflow risk. Allow space for all wide characters and the terminator. The ranges must not overlap.';
+
+RULE 'c-wcsncpy'
+  WHEN CALLEE = 'wcsncpy'
+  EMIT 'Missing null terminator risk. No terminator is written if the source fills the wide-character count.';
+
+RULE 'c-wcscat'
+  WHEN CALLEE = 'wcscat'
+  EMIT 'Buffer overflow risk. Check room for both wide strings and the final wide null character before appending.';
+
+RULE 'c-wcsncat'
+  WHEN CALLEE = 'wcsncat'
+  EMIT 'Buffer overflow risk. Allow room for the original text, appended wide characters and final terminator.';
+
+RULE 'c-sprintf'
+  WHEN CALLEE = 'sprintf'
+  EMIT 'Buffer overflow risk. Use snprintf with the actual buffer capacity and check its return value.';
+
+RULE 'c-vsprintf'
+  WHEN CALLEE = 'vsprintf'
+  EMIT 'Buffer overflow risk. Use vsnprintf with the actual buffer capacity and check its return value.';
+
+RULE 'c-snprintf'
+  WHEN CALLEE = 'snprintf'
+  EMIT 'Truncation risk. A negative return means an error. A return at least as large as capacity means truncation.';
+
+RULE 'c-vsnprintf'
+  WHEN CALLEE = 'vsnprintf'
+  EMIT 'Truncation risk. Check for a negative return or a required length at least as large as the destination capacity.';
+
+RULE 'c-strtok'
+  WHEN CALLEE = 'strtok'
+  EMIT 'Modifies its input and keeps shared parsing state. Interleaved tokenization can disrupt an earlier operation.';
+
+-- POSIX string operations and legacy input
+
+RULE 'c-stpcpy'
+  WHEN CALLEE = 'stpcpy'
+  EMIT 'Buffer overflow risk. Reserve space for the source and its terminator. The return points to that terminator.';
+
+RULE 'c-stpncpy'
+  WHEN CALLEE = 'stpncpy'
+  EMIT 'Missing null terminator risk. A source that fills the count leaves no terminator in the copied range.';
+
+RULE 'c-gets'
+  WHEN CALLEE = 'gets'
+  EMIT 'Buffer overflow risk. This function has no input limit. C11 removed it. Use a bounded input function.';
+
+RULE 'c-strdup'
+  WHEN CALLEE = 'strdup'
+  EMIT 'Allocates a string copy. Check for allocation failure and release the returned string with free.';
+
+RULE 'c-strndup'
+  WHEN CALLEE = 'strndup'
+  EMIT 'Allocates a terminated copy up to the given length. Check for a null return and release the copy with free.';
+
+-- File writes, durability and stream ownership
+
+RULE 'c-fopen'
+  WHEN CALLEE = 'fopen'
+  EMIT 'Modes w and w+ discard all contents of an existing file on success. Close the returned stream when finished.';
+
+RULE 'c-openat'
+  WHEN CALLEE = 'openat'
+  EMIT 'O_TRUNC with write access discards existing regular file contents. Close the descriptor when finished.';
+
+RULE 'c-ftruncate'
+  WHEN CALLEE = 'ftruncate'
+  EMIT 'Shrinking discards bytes past the new end. Accessing whole mapped pages beyond that end can raise SIGBUS.';
+
+RULE 'c-fsync'
+  WHEN CALLEE = 'fsync'
+  EMIT 'A failed sync can leave data unwritten. On Linux, a new file name also needs a sync of its parent directory.';
+
+RULE 'c-fwrite'
+  WHEN CALLEE = 'fwrite'
+  EMIT 'For nonzero item size, a short count means a write error and can leave part of an item in the output.';
+
+RULE 'c-fflush'
+  WHEN CALLEE = 'fflush'
+  EMIT 'Check for flush errors that can lose buffered output. A successful flush alone cannot make file writes durable.';
+
+-- POSIX thread lifetime and synchronization
+
+RULE 'c-pthread-detach'
+  WHEN CALLEE = 'pthread_detach'
+  EMIT 'A detached thread can outlive caller-owned data. Detaching removes the ability to join or collect its result.';
+
+RULE 'c-pthread-cancel'
+  WHEN CALLEE = 'pthread_cancel'
+  EMIT 'A successful request can leave the target running until a cancellation point when cancellation is deferred.';
+
+RULE 'c-pthread-cond-wait'
+  WHEN CALLEE = 'pthread_cond_wait'
+  EMIT 'Spurious wakeups can occur before the condition is true. Check the predicate in a loop with the mutex held.';
+
+RULE 'c-pthread-mutex-destroy'
+  WHEN CALLEE = 'pthread_mutex_destroy'
+  EMIT 'Destroying a locked mutex or one that another thread is using is undefined behavior.';
+
+-- These calls have no argument handoff. Review them with CALLS.
+
+RULE 'c-abort'
+  WHEN CALLEE = 'abort'
+  EMIT 'In C, abnormal termination skips registered exit handlers. Buffered output may be lost.';
+
+RULE 'c-clearenv'
+  WHEN CALLEE = 'clearenv'
+  EMIT 'Clears the process environment. Child processes can lose required configuration.';

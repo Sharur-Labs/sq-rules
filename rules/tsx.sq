@@ -1,0 +1,125 @@
+RULE 'tsx-local-storage-set-item'
+  WHEN CALLEE = 'localStorage.setItem'
+  EMIT 'Data persists across sessions and is shared by pages on this origin. Avoid storing private values unnecessarily.';
+
+RULE 'tsx-local-storage-remove-item'
+  WHEN CALLEE = 'localStorage.removeItem'
+  EMIT 'Deletes the saved value for this origin. The deletion persists across page reloads and browser restarts.';
+
+RULE 'tsx-session-storage-set-item'
+  WHEN CALLEE = 'sessionStorage.setItem'
+  EMIT 'Creates or overwrites a value for the current origin and tab. The storage is cleared when the page session ends.';
+
+RULE 'tsx-session-storage-remove-item'
+  WHEN CALLEE = 'sessionStorage.removeItem'
+  EMIT 'Deletes the saved value for this origin and tab. The deletion persists when the same tab reloads.';
+
+RULE 'tsx-clipboard-write-text'
+  WHEN CALLEE = 'navigator.clipboard.writeText'
+  EMIT 'Replaces the system clipboard contents with text. The browser only allows this in a secure context.';
+
+RULE 'tsx-location-assign'
+  WHEN CALLEE = 'window.location.assign'
+  EMIT 'Navigates the current window. Leaving the page can discard unsaved changes.';
+
+RULE 'tsx-location-replace'
+  WHEN CALLEE = 'window.location.replace'
+  EMIT 'Replaces the current history entry during navigation. The Back button cannot return to the replaced entry.';
+
+RULE 'tsx-window-open'
+  WHEN CALLEE = 'window.open'
+  EMIT 'Can replace the page in a named tab. Without a user gesture, the browser may block a new window or tab.';
+
+RULE 'tsx-dangerously-set-inner-html'
+  WHEN CALLEE = 'dangerouslySetInnerHTML'
+  EMIT 'HTML injection risk if this helper renders untrusted markup without sanitizing it. Check the helper implementation.';
+
+RULE 'tsx-dangerously-set-inner-html-mixed-case'
+  WHEN CALLEE = 'dangerouslySetInnerHtml'
+  EMIT 'HTML injection risk if this helper renders untrusted markup without sanitizing it. Check the helper implementation.';
+
+RULE 'tsx-document-parse-html-unsafe'
+  WHEN CALLEE = 'Document.parseHTMLUnsafe'
+  EMIT 'HTML injection risk if unsanitized nodes are inserted into a live page. This parser does not sanitize by default.';
+
+RULE 'tsx-document-exec-command'
+  WHEN CALLEE = 'document.execCommand'
+  EMIT 'Runs a deprecated editing command. If allowed, cut removes selected content and replaces the clipboard.';
+
+RULE 'tsx-element-insert-adjacent-html'
+  WHEN CALLEE = 'element.insertAdjacentHTML'
+  EMIT 'HTML injection risk. This call parses markup without sanitizing it. Use textContent when displaying plain text.';
+
+RULE 'tsx-body-insert-adjacent-html'
+  WHEN CALLEE = 'document.body.insertAdjacentHTML'
+  EMIT 'HTML injection risk. Inserting untrusted markup into the page can cause cross-site scripting (XSS).';
+
+RULE 'tsx-element-set-html-unsafe'
+  WHEN CALLEE = 'element.setHTMLUnsafe'
+  EMIT 'HTML injection risk. This call replaces element contents without sanitizing markup by default.';
+
+RULE 'tsx-media-devices-get-user-media'
+  WHEN CALLEE = 'navigator.mediaDevices.getUserMedia'
+  EMIT 'Camera or microphone capture can outlast the UI that requested it. Stop the tracks when finished.';
+
+RULE 'tsx-media-devices-get-display-media'
+  WHEN CALLEE = 'navigator.mediaDevices.getDisplayMedia'
+  EMIT 'Screen capture can expose private windows or notifications. Stop the tracks when sharing ends.';
+
+RULE 'tsx-geolocation-get-current-position'
+  WHEN CALLEE = 'navigator.geolocation.getCurrentPosition'
+  EMIT 'Requires user permission and exposes a one-time reading of the device location to the page.';
+
+RULE 'tsx-geolocation-watch-position'
+  WHEN CALLEE = 'navigator.geolocation.watchPosition'
+  EMIT 'Location updates can continue after the view closes. Call clearWatch when tracking is no longer needed.';
+
+RULE 'tsx-clipboard-write'
+  WHEN CALLEE = 'navigator.clipboard.write'
+  EMIT 'Replaces the system clipboard with items such as text or images. Requires a secure context.';
+
+RULE 'tsx-indexeddb-delete-database'
+  WHEN CALLEE = 'indexedDB.deleteDatabase'
+  EMIT 'Deletes all data in the named database. Open connections can block deletion.';
+
+RULE 'tsx-clipboard-read'
+  WHEN CALLEE = 'navigator.clipboard.read'
+  EMIT 'Clipboard privacy risk. Clipboard items may contain private text or images from other applications.';
+
+RULE 'tsx-navigator-share'
+  WHEN CALLEE = 'navigator.share'
+  EMIT 'Sharing can disclose private files, text or URLs to another app. Check the payload before opening the dialog.';
+
+RULE 'tsx-navigator-send-beacon'
+  WHEN CALLEE = 'navigator.sendBeacon'
+  EMIT 'May send private data even during page unload. A true return confirms queuing only, not delivery.';
+
+RULE 'tsx-cache-storage-delete'
+  WHEN CALLEE = 'caches.delete'
+  EMIT 'Deletes the named cache and its entries. Offline content can become unavailable.';
+
+RULE 'tsx-file-handle-create-writable'
+  WHEN CALLEE = 'fileHandle.createWritable'
+  EMIT 'Closing the writable stream replaces the file. By default, the stream starts without existing bytes.';
+
+RULE 'tsx-directory-handle-remove-entry'
+  WHEN CALLEE = 'directoryHandle.removeEntry'
+  EMIT 'Deletes the selected file or directory entry. With recursive enabled, all child entries are deleted too.';
+
+RULE 'tsx-history-replace-state'
+  WHEN CALLEE = 'window.history.replaceState'
+  EMIT 'Overwrites the current history state and optionally its URL. Back cannot restore the replaced entry.';
+
+-- These calls have no argument handoff. Review them with CALLS.
+
+RULE 'tsx-local-storage-clear'
+  WHEN CALLEE = 'localStorage.clear'
+  EMIT 'Data loss. Removes every key in this local storage area, including data used by other pages on the same origin.';
+
+RULE 'tsx-session-storage-clear'
+  WHEN CALLEE = 'sessionStorage.clear'
+  EMIT 'Data loss. Removes every key in this session storage area, including unrelated state for this tab.';
+
+RULE 'tsx-clipboard-read-text'
+  WHEN CALLEE = 'navigator.clipboard.readText'
+  EMIT 'Clipboard privacy risk. Reading clipboard text may expose private content copied from another application.';

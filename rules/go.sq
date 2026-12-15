@@ -1,0 +1,181 @@
+RULE 'go-os-remove'
+  WHEN CALLEE = 'os.Remove'
+  EMIT 'Removes a file or empty directory at the given path.';
+
+RULE 'go-os-remove-all'
+  WHEN CALLEE = 'os.RemoveAll'
+  EMIT 'Recursively removes a path and its contents. An error can leave the tree partly removed.';
+
+RULE 'go-os-rename'
+  WHEN CALLEE = 'os.Rename'
+  EMIT 'Renames or moves a path and may replace an existing destination file.';
+
+RULE 'go-os-chmod'
+  WHEN CALLEE = 'os.Chmod'
+  EMIT 'Changes the file mode, following a symbolic link to its target. The operating system determines which mode bits apply.';
+
+RULE 'go-os-chown'
+  WHEN CALLEE = 'os.Chown'
+  EMIT 'Changes file ownership and follows symbolic links. A user or group ID of -1 preserves that setting.';
+
+RULE 'go-os-write-file'
+  WHEN CALLEE = 'os.WriteFile'
+  EMIT 'Creates or truncates a file and writes bytes to it. An error can leave the file partly written.';
+
+RULE 'go-os-truncate'
+  WHEN CALLEE = 'os.Truncate'
+  EMIT 'Changes a file to the specified size and discards data when shrinking it.';
+
+RULE 'go-os-chdir'
+  WHEN CALLEE = 'os.Chdir'
+  EMIT 'Changes the working directory for the whole process, so relative paths can resolve to different files.';
+
+RULE 'go-os-setenv'
+  WHEN CALLEE = 'os.Setenv'
+  EMIT 'Changes a process environment variable, including what new child processes see if they inherit the environment.';
+
+RULE 'go-os-unsetenv'
+  WHEN CALLEE = 'os.Unsetenv'
+  EMIT 'Removes a process environment variable from this process and from the environment inherited by new children.';
+
+RULE 'go-os-exit'
+  WHEN CALLEE = 'os.Exit'
+  EMIT 'Terminates the process without running deferred functions.';
+
+RULE 'go-syscall-mmap'
+  WHEN CALLEE = 'syscall.Mmap'
+  EMIT 'Returns a byte slice over a file or anonymous mapping. Call Munmap after the last use of any view into it.';
+
+RULE 'go-syscall-munmap'
+  WHEN CALLEE = 'syscall.Munmap'
+  EMIT 'Unmaps the original Mmap slice. A successful unmap invalidates the slice and any views into the mapping.';
+
+RULE 'go-unsafe-slice'
+  WHEN CALLEE = 'unsafe.Slice'
+  EMIT 'Creates a slice at the pointer with length and capacity equal to the count. Keep it within the allocation.';
+
+RULE 'go-unsafe-string'
+  WHEN CALLEE = 'unsafe.String'
+  EMIT 'Creates a string view over the given byte range. Keep the bytes valid and unchanged while the string exists.';
+
+RULE 'go-unsafe-add'
+  WHEN CALLEE = 'unsafe.Add'
+  EMIT 'Computes a pointer using a byte offset. The resulting pointer must stay within the original allocated object.';
+
+RULE 'go-json-unmarshal'
+  WHEN CALLEE = 'json.Unmarshal'
+  EMIT 'Decodes JSON into the pointed-to value. A type error can leave the destination partly updated.';
+
+RULE 'go-xml-unmarshal'
+  WHEN CALLEE = 'xml.Unmarshal'
+  EMIT 'Decodes XML into the pointed-to value. It discards well-formed data that does not fit the destination.';
+
+RULE 'go-yaml-unmarshal'
+  WHEN CALLEE = 'yaml.Unmarshal'
+  EMIT 'Decodes YAML into the destination. In go-yaml, it reads the first document and may leave partial data on a type error.';
+
+RULE 'go-gob-new-decoder'
+  WHEN CALLEE = 'gob.NewDecoder'
+  EMIT 'Creates a gob stream decoder with basic size checks and fixed limits. Use caution with untrusted gob data.';
+
+RULE 'go-os-new-file'
+  WHEN CALLEE = 'os.NewFile'
+  EMIT 'Wraps an existing descriptor in a File. Close it through the File, whose finalizer can also close it.';
+
+RULE 'go-syscall-close'
+  WHEN CALLEE = 'syscall.Close'
+  EMIT 'Releases a descriptor number for reuse. A stale copy of the number can then refer to a different file.';
+
+RULE 'go-syscall-dup'
+  WHEN CALLEE = 'syscall.Dup'
+  EMIT 'Duplicates a file descriptor. Close the duplicate separately. Both share the file offset and status flags.';
+
+RULE 'go-syscall-setrlimit'
+  WHEN CALLEE = 'syscall.Setrlimit'
+  EMIT 'Sets soft and hard resource limits. The hard limit caps the soft limit and generally requires privileges to raise.';
+
+RULE 'go-runtime-set-finalizer'
+  WHEN CALLEE = 'runtime.SetFinalizer'
+  EMIT 'Sets or clears a finalizer. It may run after the object becomes unreachable. The process may exit first.';
+
+RULE 'go-runtime-add-cleanup'
+  WHEN CALLEE = 'runtime.AddCleanup'
+  EMIT 'Registers a GC cleanup that may never run. Keep references to the object out of the cleanup and its argument.';
+
+RULE 'go-runtime-keep-alive'
+  WHEN CALLEE = 'runtime.KeepAlive'
+  EMIT 'Call after the last use of an object or its resource to keep the finalizer from running too early.';
+
+RULE 'go-signal-ignore'
+  WHEN CALLEE = 'signal.Ignore'
+  EMIT 'Causes the process to ignore the specified signals where supported and cancels prior notifications for them.';
+
+RULE 'go-os-create'
+  WHEN CALLEE = 'os.Create'
+  EMIT 'Creates or opens a file. Opening an existing file discards its contents. Close the returned File when finished.';
+
+RULE 'go-os-create-temp'
+  WHEN CALLEE = 'os.CreateTemp'
+  EMIT 'Creates and opens a temporary file. Close the returned File and remove it when no longer needed.';
+
+RULE 'go-debug-set-crash-output'
+  WHEN CALLEE = 'debug.SetCrashOutput'
+  EMIT 'Duplicates the given descriptor for crash output. Close the File on return. An active crash may use the old file.';
+
+RULE 'go-os-open-file'
+  WHEN CALLEE = 'os.OpenFile'
+  EMIT 'Opening a regular file for writing with O_TRUNC discards its existing contents. Close the returned File.';
+
+RULE 'go-os-mkdir-temp'
+  WHEN CALLEE = 'os.MkdirTemp'
+  EMIT 'Remove the directory when finished. Leaving it and its files behind can consume disk space.';
+
+RULE 'go-bufio-new-writer'
+  WHEN CALLEE = 'bufio.NewWriter'
+  EMIT 'Buffered data may never reach the underlying writer if Flush is skipped. Check the Flush error.';
+
+RULE 'go-log-fatal'
+  WHEN CALLEE = 'log.Fatal'
+  EMIT 'Logs a message and exits the process with status 1. Deferred cleanup is skipped.';
+
+RULE 'go-log-fatalf'
+  WHEN CALLEE = 'log.Fatalf'
+  EMIT 'Logs a formatted message and exits the process with status 1. Deferred cleanup is skipped.';
+
+RULE 'go-log-fatalln'
+  WHEN CALLEE = 'log.Fatalln'
+  EMIT 'Logs a line and exits the process with status 1. Deferred cleanup is skipped.';
+
+RULE 'go-runtime-gomaxprocs'
+  WHEN CALLEE = 'runtime.GOMAXPROCS'
+  EMIT 'A positive override can reduce Go parallelism and disables automatic updates to the CPU limit.';
+
+RULE 'go-debug-set-gc-percent'
+  WHEN CALLEE = 'debug.SetGCPercent'
+  EMIT 'A negative value disables GC triggered by heap growth. Memory use can grow until the soft limit triggers GC.';
+
+RULE 'go-debug-set-memory-limit'
+  WHEN CALLEE = 'debug.SetMemoryLimit'
+  EMIT 'Sets a soft runtime memory limit. A zero limit or one below runtime memory use can trigger nearly continuous GC.';
+
+RULE 'go-signal-notify'
+  WHEN CALLEE = 'signal.Notify'
+  EMIT 'Overrides default handling for registered signals. A full channel drops notifications.';
+
+RULE 'go-signal-notify-context'
+  WHEN CALLEE = 'signal.NotifyContext'
+  EMIT 'Can suppress normal signal shutdown until stopped. Call the returned stop function to release resources.';
+
+RULE 'go-exec-command-context'
+  WHEN CALLEE = 'exec.CommandContext'
+  EMIT 'Canceling a running command kills its process by default. Descendants can keep running.';
+
+-- These calls have no argument handoff. Review them with CALLS.
+
+RULE 'go-os-clearenv'
+  WHEN CALLEE = 'os.Clearenv'
+  EMIT 'Clears every process environment variable. Child processes may lose required configuration.';
+
+RULE 'go-runtime-goexit'
+  WHEN CALLEE = 'runtime.Goexit'
+  EMIT 'Stops the calling goroutine after deferred calls. Calling it in main can leave other goroutines running.';

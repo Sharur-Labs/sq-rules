@@ -1,0 +1,185 @@
+RULE 'csharp-file-delete'
+  WHEN CALLEE = 'File.Delete'
+  EMIT 'Deletes a file at the given path.';
+
+RULE 'csharp-file-move'
+  WHEN CALLEE = 'File.Move'
+  EMIT 'Can overwrite when requested. A move across volumes can leave both copies if the source is in use.';
+
+RULE 'csharp-file-replace'
+  WHEN CALLEE = 'File.Replace'
+  EMIT 'Replaces the destination and removes the source path. A null backup path skips the backup.';
+
+RULE 'csharp-file-write-all-text'
+  WHEN CALLEE = 'File.WriteAllText'
+  EMIT 'Truncates an existing file before writing replacement text. A failed write can leave the file incomplete.';
+
+RULE 'csharp-file-append-all-text'
+  WHEN CALLEE = 'File.AppendAllText'
+  EMIT 'Appends text without a size limit. Repeated writes can fill the volume.';
+
+RULE 'csharp-directory-delete'
+  WHEN CALLEE = 'Directory.Delete'
+  EMIT 'Deletes a directory and can recursively remove its contents.';
+
+RULE 'csharp-directory-set-current-directory'
+  WHEN CALLEE = 'Directory.SetCurrentDirectory'
+  EMIT 'Changes the working directory process-wide. Relative paths in other threads can resolve to different files.';
+
+RULE 'csharp-environment-set-environment-variable'
+  WHEN CALLEE = 'Environment.SetEnvironmentVariable'
+  EMIT 'Changes the process environment by default. On Windows, User or Machine targets can persist changes in the registry.';
+
+RULE 'csharp-environment-fail-fast'
+  WHEN CALLEE = 'Environment.FailFast'
+  EMIT 'Immediately terminates the process without running active finally blocks or finalizers.';
+
+RULE 'csharp-marshal-alloc-hglobal'
+  WHEN CALLEE = 'Marshal.AllocHGlobal'
+  EMIT 'Allocates uninitialized unmanaged memory. Release it with Marshal.FreeHGlobal.';
+
+RULE 'csharp-marshal-realloc-hglobal'
+  WHEN CALLEE = 'Marshal.ReAllocHGlobal'
+  EMIT 'Resizes an HGlobal allocation. Use the returned pointer after success because the original address can become invalid.';
+
+RULE 'csharp-marshal-free-hglobal'
+  WHEN CALLEE = 'Marshal.FreeHGlobal'
+  EMIT 'Releases memory allocated or resized by the HGlobal allocator. All pointers into the released block become invalid.';
+
+RULE 'csharp-marshal-copy'
+  WHEN CALLEE = 'Marshal.Copy'
+  EMIT 'Copies between a managed array and unmanaged memory. Ensure the unmanaged block fits the requested element count.';
+
+RULE 'csharp-marshal-alloc-co-task-mem'
+  WHEN CALLEE = 'Marshal.AllocCoTaskMem'
+  EMIT 'Allocates unmanaged memory with the COM task allocator. Release it with Marshal.FreeCoTaskMem.';
+
+RULE 'csharp-marshal-free-co-task-mem'
+  WHEN CALLEE = 'Marshal.FreeCoTaskMem'
+  EMIT 'Releases memory allocated or resized by the COM task allocator. All pointers into the released block become invalid.';
+
+RULE 'csharp-environment-exit'
+  WHEN CALLEE = 'Environment.Exit'
+  EMIT 'Terminates the process even if other threads are running. Calling it in try or catch skips finally blocks.';
+
+RULE 'csharp-json-serializer-deserialize'
+  WHEN CALLEE = 'JsonSerializer.Deserialize'
+  EMIT 'Malformed JSON or a type mismatch can throw JsonException. Handle a possible null result too.';
+
+RULE 'csharp-json-convert-deserialize-object'
+  WHEN CALLEE = 'JsonConvert.DeserializeObject'
+  EMIT 'With TypeNameHandling enabled, use a serialization binder to restrict which types the JSON can select.';
+
+RULE 'csharp-json-document-parse'
+  WHEN CALLEE = 'JsonDocument.Parse'
+  EMIT 'Parses JSON into a JsonDocument. Dispose the document when done to release its pooled memory.';
+
+RULE 'csharp-file-read-all-bytes'
+  WHEN CALLEE = 'File.ReadAllBytes'
+  EMIT 'Loads the entire file into one byte array, which can exhaust memory for large files.';
+
+RULE 'csharp-file-set-attributes'
+  WHEN CALLEE = 'File.SetAttributes'
+  EMIT 'Sets filesystem attributes such as the read-only and hidden flags.';
+
+RULE 'csharp-file-set-unix-file-mode'
+  WHEN CALLEE = 'File.SetUnixFileMode'
+  EMIT 'Changes Unix permission bits. Other users can gain access or lose permission to read or write.';
+
+RULE 'csharp-console-set-out'
+  WHEN CALLEE = 'Console.SetOut'
+  EMIT 'Redirects .NET console standard output. Later calls to Console.Write can go to a different destination.';
+
+RULE 'csharp-gc-collect'
+  WHEN CALLEE = 'GC.Collect'
+  EMIT 'Requests garbage collection and can pause managed execution.';
+
+RULE 'csharp-thread-pool-set-min-threads'
+  WHEN CALLEE = 'ThreadPool.SetMinThreads'
+  EMIT 'Sets minimums for adding worker and I/O completion threads on demand. Raising them can increase CPU and memory use.';
+
+RULE 'csharp-gc-add-memory-pressure'
+  WHEN CALLEE = 'GC.AddMemoryPressure'
+  EMIT 'Reports additional unmanaged memory use to the runtime and can prompt garbage collection.';
+
+RULE 'csharp-gc-remove-memory-pressure'
+  WHEN CALLEE = 'GC.RemoveMemoryPressure'
+  EMIT 'Reports released unmanaged memory. Remove exactly as many bytes of pressure as were added with GC.AddMemoryPressure.';
+
+RULE 'csharp-file-create'
+  WHEN CALLEE = 'File.Create'
+  EMIT 'Creates a file or truncates an existing one. Dispose the returned FileStream to close the file handle.';
+
+RULE 'csharp-gc-handle-alloc'
+  WHEN CALLEE = 'GCHandle.Alloc'
+  EMIT 'Allocates a handle to a managed object. Call GCHandle.Free when the handle is no longer needed to avoid leaking it.';
+
+RULE 'csharp-file-open-write'
+  WHEN CALLEE = 'File.OpenWrite'
+  EMIT 'Opens at the start of an existing file. A shorter write leaves old bytes at the end unless you truncate it.';
+
+RULE 'csharp-file-write-all-bytes'
+  WHEN CALLEE = 'File.WriteAllBytes'
+  EMIT 'Truncates an existing file before writing the bytes. A failed write can leave the file incomplete.';
+
+RULE 'csharp-file-open'
+  WHEN CALLEE = 'File.Open'
+  EMIT 'FileMode.Create and FileMode.Truncate can erase existing data on open. Dispose the stream to release its handle.';
+
+RULE 'csharp-file-copy'
+  WHEN CALLEE = 'File.Copy'
+  EMIT 'If overwrite is true, copying over an existing destination discards its previous contents.';
+
+RULE 'csharp-thread-sleep'
+  WHEN CALLEE = 'Thread.Sleep'
+  EMIT 'Suspends the calling thread, which can freeze the UI if called on its event thread.';
+
+RULE 'csharp-task-wait-all'
+  WHEN CALLEE = 'Task.WaitAll'
+  EMIT 'Blocks the calling thread while waiting. It can deadlock if a task needs that thread to finish.';
+
+RULE 'csharp-monitor-enter'
+  WHEN CALLEE = 'Monitor.Enter'
+  EMIT 'Can block until another thread releases the lock. Release it from the acquiring thread in a finally block.';
+
+RULE 'csharp-monitor-wait'
+  WHEN CALLEE = 'Monitor.Wait'
+  EMIT 'Releases the held lock while waiting. Even with a timeout, the call can block until it reacquires that lock.';
+
+RULE 'csharp-thread-pool-set-max-threads'
+  WHEN CALLEE = 'ThreadPool.SetMaxThreads'
+  EMIT 'Limits concurrent pool threads. Work above the limit stays queued until threads become available.';
+
+RULE 'csharp-gc-suppress-finalize'
+  WHEN CALLEE = 'GC.SuppressFinalize'
+  EMIT 'Can skip finalization. Release any unmanaged resources the finalizer would otherwise free.';
+
+RULE 'csharp-console-set-in'
+  WHEN CALLEE = 'Console.SetIn'
+  EMIT 'Redirects .NET console standard input. Later calls to Console.Read can read from a different source.';
+
+RULE 'csharp-console-set-error'
+  WHEN CALLEE = 'Console.SetError'
+  EMIT 'Redirects .NET console standard error. Later diagnostics sent to Console.Error can go to a different destination.';
+
+RULE 'csharp-native-memory-alloc'
+  WHEN CALLEE = 'NativeMemory.Alloc'
+  EMIT 'Allocates uninitialized native memory. Initialize it before reading and free it with NativeMemory.Free.';
+
+RULE 'csharp-native-memory-realloc'
+  WHEN CALLEE = 'NativeMemory.Realloc'
+  EMIT 'Resizing can move the block and invalidate old pointers. Use the returned pointer after a successful call.';
+
+RULE 'csharp-native-memory-free'
+  WHEN CALLEE = 'NativeMemory.Free'
+  EMIT 'Frees a block from NativeMemory.Alloc, AllocZeroed, or Realloc. All pointers into the freed block become invalid.';
+
+-- These calls have no argument handoff. Review them with CALLS.
+
+RULE 'csharp-gc-wait-for-pending-finalizers'
+  WHEN CALLEE = 'GC.WaitForPendingFinalizers'
+  EMIT 'Blocks the calling thread until pending finalizers finish. A stuck finalizer can stall this wait indefinitely.';
+
+RULE 'csharp-gc-end-no-gc-region'
+  WHEN CALLEE = 'GC.EndNoGCRegion'
+  EMIT 'Throws InvalidOperationException if the no-GC region is inactive or the allocation budget was exceeded.';

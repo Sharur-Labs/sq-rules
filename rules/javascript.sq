@@ -1,0 +1,141 @@
+RULE 'javascript-process-exit'
+  WHEN CALLEE = 'process.exit'
+  EMIT 'Forces the current Node.js process to exit and can interrupt pending operations such as output writes.';
+
+RULE 'javascript-process-kill'
+  WHEN CALLEE = 'process.kill'
+  EMIT 'Sends SIGTERM by default, which can stop the target process and interrupt its work.';
+
+RULE 'javascript-fs-unlink-sync'
+  WHEN CALLEE = 'fs.unlinkSync'
+  EMIT 'Synchronously removes a file or symbolic link.';
+
+RULE 'javascript-fs-rm-sync'
+  WHEN CALLEE = 'fs.rmSync'
+  EMIT 'Synchronously removes a filesystem path. The recursive option also deletes the contents of a directory tree.';
+
+RULE 'javascript-fs-rename-sync'
+  WHEN CALLEE = 'fs.renameSync'
+  EMIT 'Synchronously moves or renames a filesystem entry and can replace an existing destination.';
+
+RULE 'javascript-fs-truncate-sync'
+  WHEN CALLEE = 'fs.truncateSync'
+  EMIT 'Synchronously resizes a file. Omitting the length empties it. Shortening it discards bytes beyond the new length.';
+
+RULE 'javascript-fs-write-file-sync'
+  WHEN CALLEE = 'fs.writeFileSync'
+  EMIT 'Synchronously writes file contents and overwrites existing contents by default.';
+
+RULE 'javascript-fs-append-file-sync'
+  WHEN CALLEE = 'fs.appendFileSync'
+  EMIT 'Blocks the event loop while appending data. Repeated appends can fill the disk.';
+
+RULE 'javascript-fs-chmod-sync'
+  WHEN CALLEE = 'fs.chmodSync'
+  EMIT 'On POSIX, changing the mode can grant file access to other users or deny access to current users.';
+
+RULE 'javascript-buffer-alloc'
+  WHEN CALLEE = 'Buffer.alloc'
+  EMIT 'Allocates and initializes memory. Large sizes can exhaust available memory.';
+
+RULE 'javascript-buffer-alloc-unsafe'
+  WHEN CALLEE = 'Buffer.allocUnsafe'
+  EMIT 'Uninitialized bytes can hold prior sensitive data. Initialize the full buffer before reading or sharing it.';
+
+RULE 'javascript-buffer-alloc-unsafe-slow'
+  WHEN CALLEE = 'Buffer.allocUnsafeSlow'
+  EMIT 'Unpooled, uninitialized buffer can hold prior sensitive data. Initialize all bytes before reading or sharing it.';
+
+RULE 'javascript-document-write'
+  WHEN CALLEE = 'document.write'
+  EMIT 'HTML injection risk. Untrusted markup can cause cross-site scripting (XSS). This call can replace the page.';
+
+RULE 'javascript-document-writeln'
+  WHEN CALLEE = 'document.writeln'
+  EMIT 'HTML injection risk. The newline does not sanitize markup. Untrusted markup can cause cross-site scripting (XSS).';
+
+RULE 'javascript-fs-rm'
+  WHEN CALLEE = 'fs.rm'
+  EMIT 'Asynchronously removes a filesystem path. The recursive option also deletes the contents of a directory tree.';
+
+RULE 'javascript-fs-unlink'
+  WHEN CALLEE = 'fs.unlink'
+  EMIT 'Asynchronously removes a file or symbolic link.';
+
+RULE 'javascript-fs-write-file'
+  WHEN CALLEE = 'fs.writeFile'
+  EMIT 'Overwrites existing file contents by default when given a path. Wait for the callback before writing again.';
+
+RULE 'javascript-process-chdir'
+  WHEN CALLEE = 'process.chdir'
+  EMIT 'Changes the working directory for the whole process. Later relative paths may target different files.';
+
+RULE 'javascript-process-umask'
+  WHEN CALLEE = 'process.umask'
+  EMIT 'A less restrictive mask can expose newly created files to other users. Child processes inherit the mask.';
+
+RULE 'javascript-fs-open-sync'
+  WHEN CALLEE = 'fs.openSync'
+  EMIT 'Opens a file synchronously. Some write flags empty existing files. Close the returned descriptor after use.';
+
+RULE 'javascript-fs-copy-file-sync'
+  WHEN CALLEE = 'fs.copyFileSync'
+  EMIT 'Synchronously copies a file and overwrites an existing destination by default.';
+
+RULE 'javascript-fs-chown-sync'
+  WHEN CALLEE = 'fs.chownSync'
+  EMIT 'Changes file ownership. The previous owner or group can lose access under the existing permission bits.';
+
+RULE 'javascript-v8-deserialize'
+  WHEN CALLEE = 'v8.deserialize'
+  EMIT 'Throws if the buffer holds incompatible V8 serialization data. Handle the error when restoring persisted values.';
+
+RULE 'javascript-zlib-gunzip-sync'
+  WHEN CALLEE = 'zlib.gunzipSync'
+  EMIT 'Synchronously decompresses gzip data. Output can exceed input size. Use maxOutputLength to limit output.';
+
+RULE 'javascript-fs-close-sync'
+  WHEN CALLEE = 'fs.closeSync'
+  EMIT 'Closes a descriptor synchronously. Wait for pending operations on it to finish to avoid undefined behavior.';
+
+RULE 'javascript-fs-promises-rm'
+  WHEN CALLEE = 'fs.promises.rm'
+  EMIT 'Deletes the path and, with recursive enabled, all contents of a directory tree.';
+
+RULE 'javascript-fs-promises-write-file'
+  WHEN CALLEE = 'fs.promises.writeFile'
+  EMIT 'Overwrites existing file contents by default. Wait for each write to settle before writing to the same file again.';
+
+RULE 'javascript-fs-promises-rename'
+  WHEN CALLEE = 'fs.promises.rename'
+  EMIT 'Moves a filesystem entry and can replace an existing destination, discarding the old entry.';
+
+RULE 'javascript-fs-promises-open'
+  WHEN CALLEE = 'fs.promises.open'
+  EMIT 'Flags such as w empty an existing file when opened. Close the file handle after use.';
+
+RULE 'javascript-fs-ftruncate-sync'
+  WHEN CALLEE = 'fs.ftruncateSync'
+  EMIT 'Shortening the file discards bytes past the new length. A missing or negative length empties the file.';
+
+RULE 'javascript-fs-cp-sync'
+  WHEN CALLEE = 'fs.cpSync'
+  EMIT 'Overwrites destination files by default. With recursive enabled, this can replace files throughout a directory.';
+
+RULE 'javascript-fs-create-write-stream'
+  WHEN CALLEE = 'fs.createWriteStream'
+  EMIT 'The default w flag empties an existing file when the stream opens it, even before data is written.';
+
+RULE 'javascript-child-process-spawn-sync'
+  WHEN CALLEE = 'child_process.spawnSync'
+  EMIT 'Blocks the event loop until the child exits, even if a timed-out child ignores the termination signal.';
+
+-- These calls have no argument handoff. Review them with CALLS.
+
+RULE 'javascript-process-abort'
+  WHEN CALLEE = 'process.abort'
+  EMIT 'Forces process termination. Pending writes can be lost and a core dump may contain sensitive process data.';
+
+RULE 'javascript-process-disconnect'
+  WHEN CALLEE = 'process.disconnect'
+  EMIT 'Closes the parent IPC channel. Further messages cannot be sent and the child may exit.';

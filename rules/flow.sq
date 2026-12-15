@@ -1,0 +1,29 @@
+-- These statuses are shared by TRACE and LIFECYCLE.
+RULE 'flow-ambiguous'
+  WHEN STATUS = 'ambiguous'
+  EMIT 'Several definitions match this call. Inspect the candidate definitions before following the value further.';
+
+RULE 'flow-unmapped'
+  WHEN STATUS = 'unmapped'
+  EMIT 'Sourcequery found a target but could not match this argument to a parameter. Check the call signature.';
+
+RULE 'flow-cycle'
+  WHEN STATUS = 'cycle'
+  EMIT 'This path revisits an earlier step. Check where the value stops circulating.';
+
+-- Lifecycle events can lack a callee even when the event is an argument.
+RULE 'flow-call-cycle'
+  WHEN BUILTIN = 'LIFECYCLE' AND STATUS = 'call_cycle'
+  EMIT 'Sourcequery stopped expanding a recursive call in this lifecycle.';
+
+RULE 'flow-unused-result'
+  WHEN BUILTIN = 'LIFECYCLE' AND STATUS = 'unused_result'
+  EMIT 'No further use of the returned value was recorded. Check whether the caller needs the result.';
+
+RULE 'flow-depth-limit'
+  WHEN BUILTIN = 'LIFECYCLE' AND STATUS = 'depth_limit'
+  EMIT 'This path reached the lifecycle depth limit. Increase DEPTH or start a new walk at this location.';
+
+RULE 'flow-cross-file-branch'
+  WHEN BUILTIN = 'TRACE' AND FANOUT >= 2 AND CROSSES_MODULE = TRUE
+  EMIT 'This argument crosses a file boundary. The same value also reaches another argument in this trace.';

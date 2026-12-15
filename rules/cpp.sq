@@ -1,0 +1,245 @@
+RULE 'cpp-filesystem-remove'
+  WHEN CALLEE = 'std::filesystem::remove'
+  EMIT 'Removes a file, symbolic link, or empty directory.';
+
+RULE 'cpp-filesystem-remove-all'
+  WHEN CALLEE = 'std::filesystem::remove_all'
+  EMIT 'Deletes the whole directory tree at the path. An error can leave the tree partially deleted.';
+
+RULE 'cpp-filesystem-rename'
+  WHEN CALLEE = 'std::filesystem::rename'
+  EMIT 'Moves or renames a filesystem entry and can replace an existing destination.';
+
+RULE 'cpp-filesystem-resize-file'
+  WHEN CALLEE = 'std::filesystem::resize_file'
+  EMIT 'Resizes a regular file and discards data when reducing its size.';
+
+RULE 'cpp-filesystem-permissions'
+  WHEN CALLEE = 'std::filesystem::permissions'
+  EMIT 'By default replaces permission bits and follows symlinks, which can change access to the link target.';
+
+RULE 'cpp-filesystem-current-path'
+  WHEN CALLEE = 'std::filesystem::current_path'
+  EMIT 'Supplying a path changes the working directory for the whole process, redirecting relative paths in other threads.';
+
+RULE 'cpp-filesystem-copy-file'
+  WHEN CALLEE = 'std::filesystem::copy_file'
+  EMIT 'Copies a regular file and can overwrite the destination depending on the copy options.';
+
+RULE 'cpp-filesystem-create-symlink'
+  WHEN CALLEE = 'std::filesystem::create_symlink'
+  EMIT 'A relative target resolves from the link location. The call can succeed even when the target is missing.';
+
+RULE 'cpp-std-malloc'
+  WHEN CALLEE = 'std::malloc'
+  EMIT 'Uninitialized memory allocation. Check for a null return and initialize the storage before reading it.';
+
+RULE 'cpp-std-calloc'
+  WHEN CALLEE = 'std::calloc'
+  EMIT 'Allocates space for the requested number of elements and sets every byte to zero. Handle a null return.';
+
+RULE 'cpp-std-realloc'
+  WHEN CALLEE = 'std::realloc'
+  EMIT 'Success invalidates the old pointer even if the address stays the same. Initialize added bytes before use.';
+
+RULE 'cpp-std-aligned-alloc'
+  WHEN CALLEE = 'std::aligned_alloc'
+  EMIT 'Allocates uninitialized storage. Choose a supported alignment and handle a null return.';
+
+RULE 'cpp-std-free'
+  WHEN CALLEE = 'std::free'
+  EMIT 'Releases storage. Pass null or the original pointer to a live allocation from a compatible allocator.';
+
+RULE 'cpp-std-memcpy'
+  WHEN CALLEE = 'std::memcpy'
+  EMIT 'Buffer overflow risk. Verify both ranges cover the byte count and do not overlap.';
+
+RULE 'cpp-std-memmove'
+  WHEN CALLEE = 'std::memmove'
+  EMIT 'Buffer overflow risk. Verify both ranges cover the byte count. Overlap is allowed.';
+
+RULE 'cpp-std-memset'
+  WHEN CALLEE = 'std::memset'
+  EMIT 'Writes the same byte throughout the requested range. The destination must be writable for the full byte count.';
+
+RULE 'cpp-std-exit'
+  WHEN CALLEE = 'std::exit'
+  EMIT 'Terminates the process without unwinding automatic objects on the current stack.';
+
+RULE 'cpp-std-quick-exit'
+  WHEN CALLEE = 'std::quick_exit'
+  EMIT 'Runs quick-exit handlers and skips destructors. Buffered output may be lost.';
+
+RULE 'cpp-json-parse'
+  WHEN CALLEE = 'nlohmann::json::parse'
+  EMIT 'Malformed JSON throws parse_error by default. With exceptions disabled, check for a discarded result.';
+
+RULE 'cpp-yaml-load'
+  WHEN CALLEE = 'YAML::Load'
+  EMIT 'Invalid YAML can throw ParserException. Check the parsed node types before converting values.';
+
+RULE 'cpp-yaml-load-file'
+  WHEN CALLEE = 'YAML::LoadFile'
+  EMIT 'A missing or unreadable file can throw BadFile. Malformed YAML can throw ParserException.';
+
+RULE 'cpp-std-uninitialized-default-construct-n'
+  WHEN CALLEE = 'std::uninitialized_default_construct_n'
+  EMIT 'Requires aligned storage for the full count. Default initialization can leave scalar values uninitialized.';
+
+RULE 'cpp-std-destroy-at'
+  WHEN CALLEE = 'std::destroy_at'
+  EMIT 'Ends the object lifetime without freeing storage. Reading a destroyed object is undefined behavior.';
+
+RULE 'cpp-std-set-new-handler'
+  WHEN CALLEE = 'std::set_new_handler'
+  EMIT 'Replaces the process-wide handler invoked when allocation by operator new fails.';
+
+RULE 'cpp-std-set-terminate'
+  WHEN CALLEE = 'std::set_terminate'
+  EMIT 'Replaces the terminate handler process-wide. A new handler can bypass earlier crash reporting.';
+
+RULE 'cpp-std-signal'
+  WHEN CALLEE = 'std::signal'
+  EMIT 'Changes how the process handles a signal. This can replace an existing handler.';
+
+RULE 'cpp-std-setlocale'
+  WHEN CALLEE = 'std::setlocale'
+  EMIT 'Changing the process-wide C locale can race with locale-sensitive functions running in other threads.';
+
+RULE 'cpp-std-asctime'
+  WHEN CALLEE = 'std::asctime'
+  EMIT 'Formats a calendar time in a static buffer that a later time conversion can overwrite. Deprecated since C++26.';
+
+RULE 'cpp-std-launder'
+  WHEN CALLEE = 'std::launder'
+  EMIT 'Check object type and lifetime. The resulting pointer may only reach bytes accessible through the input.';
+
+-- String storage, termination and formatting
+
+RULE 'cpp-std-strcpy'
+  WHEN CALLEE = 'std::strcpy'
+  EMIT 'Buffer overflow risk. Reserve space for the full source and its null terminator. The ranges must not overlap.';
+
+RULE 'cpp-std-strncpy'
+  WHEN CALLEE = 'std::strncpy'
+  EMIT 'Missing null terminator risk. If the source fills the count, the destination is left unterminated.';
+
+RULE 'cpp-std-strcat'
+  WHEN CALLEE = 'std::strcat'
+  EMIT 'Buffer overflow risk. The terminated destination needs room for the appended string and final null byte.';
+
+RULE 'cpp-std-strncat'
+  WHEN CALLEE = 'std::strncat'
+  EMIT 'Buffer overflow risk. The count limits appended bytes. Allow for existing text and a final null byte too.';
+
+RULE 'cpp-std-wcscpy'
+  WHEN CALLEE = 'std::wcscpy'
+  EMIT 'Buffer overflow risk. Allow space for all wide characters and the terminator. The ranges must not overlap.';
+
+RULE 'cpp-std-wcsncpy'
+  WHEN CALLEE = 'std::wcsncpy'
+  EMIT 'Missing null terminator risk. No terminator is written if the source fills the wide-character count.';
+
+RULE 'cpp-std-wcscat'
+  WHEN CALLEE = 'std::wcscat'
+  EMIT 'Buffer overflow risk. Check room for both wide strings and the final wide null character before appending.';
+
+RULE 'cpp-std-wcsncat'
+  WHEN CALLEE = 'std::wcsncat'
+  EMIT 'Buffer overflow risk. Allow room for the original text, appended wide characters and final terminator.';
+
+RULE 'cpp-std-sprintf'
+  WHEN CALLEE = 'std::sprintf'
+  EMIT 'Buffer overflow risk. Use snprintf with the actual buffer capacity and check its return value.';
+
+RULE 'cpp-std-vsprintf'
+  WHEN CALLEE = 'std::vsprintf'
+  EMIT 'Buffer overflow risk. Use vsnprintf with the actual buffer capacity and check its return value.';
+
+RULE 'cpp-std-snprintf'
+  WHEN CALLEE = 'std::snprintf'
+  EMIT 'Truncation risk. A negative return means an error. A return at least as large as capacity means truncation.';
+
+RULE 'cpp-std-vsnprintf'
+  WHEN CALLEE = 'std::vsnprintf'
+  EMIT 'Truncation risk. Check for a negative return or a required length at least as large as the destination capacity.';
+
+RULE 'cpp-std-strtok'
+  WHEN CALLEE = 'std::strtok'
+  EMIT 'Modifies its input and keeps shared parsing state. Interleaved tokenization can disrupt an earlier operation.';
+
+-- C++ range and string contracts
+
+RULE 'cpp-std-copy'
+  WHEN CALLEE = 'std::copy'
+  EMIT 'Provide space for the full range. The destination must not start inside the source range.';
+
+RULE 'cpp-std-copy-n'
+  WHEN CALLEE = 'std::copy_n'
+  EMIT 'Check the element count against both ranges. The algorithm receives no destination end iterator.';
+
+RULE 'cpp-std-copy-backward'
+  WHEN CALLEE = 'std::copy_backward'
+  EMIT 'The output iterator denotes the end of the destination. Reserve space before it for every copied element.';
+
+RULE 'cpp-std-format-to'
+  WHEN CALLEE = 'std::format_to'
+  EMIT 'The output iterator must accept the entire formatted result. No null terminator is appended.';
+
+RULE 'cpp-std-format-to-n'
+  WHEN CALLEE = 'std::format_to_n'
+  EMIT 'Truncation risk. Check the full formatted size in the result. This function appends no null terminator.';
+
+-- File writes and links
+
+RULE 'cpp-filesystem-copy'
+  WHEN CALLEE = 'std::filesystem::copy'
+  EMIT 'Follows symlinks by default and can copy external files. Overwrite options can replace destination data.';
+
+RULE 'cpp-filesystem-create-hard-link'
+  WHEN CALLEE = 'std::filesystem::create_hard_link'
+  EMIT 'Both paths refer to the same file. Writing through either path changes what readers of the other path see.';
+
+RULE 'cpp-std-fopen'
+  WHEN CALLEE = 'std::fopen'
+  EMIT 'Modes w and w+ discard all contents of an existing file on success. Close the returned stream when finished.';
+
+RULE 'cpp-std-fflush'
+  WHEN CALLEE = 'std::fflush'
+  EMIT 'Check for flush errors that can lose buffered output. A successful flush alone cannot make file writes durable.';
+
+-- Process, storage and synchronization contracts
+
+RULE 'cpp-std-immediate-exit'
+  WHEN CALLEE = 'std::_Exit'
+  EMIT 'Terminates without running destructors or exit handlers. Buffered output may be lost.';
+
+RULE 'cpp-std-longjmp'
+  WHEN CALLEE = 'std::longjmp'
+  EMIT 'Undefined if it skips nontrivial destructors for automatic objects or runs in a coroutine suspension context.';
+
+RULE 'cpp-std-atexit'
+  WHEN CALLEE = 'std::atexit'
+  EMIT 'Check for a nonzero return, which leaves the cleanup handler unregistered. Abrupt exits skip registered handlers.';
+
+RULE 'cpp-std-pmr-set-default-resource'
+  WHEN CALLEE = 'std::pmr::set_default_resource'
+  EMIT 'Destroying a resource while it is the default or in use can leave allocators with dangling pointers.';
+
+RULE 'cpp-std-atomic-wait'
+  WHEN CALLEE = 'std::atomic_wait'
+  EMIT 'Can block indefinitely if the atomic changes and returns to its old value before the waiter observes it.';
+
+RULE 'cpp-std-notify-all-at-thread-exit'
+  WHEN CALLEE = 'std::notify_all_at_thread_exit'
+  EMIT 'Keeps the supplied mutex locked until thread exit. Conflicting lock order can deadlock the waiting threads.';
+
+-- These calls have no argument handoff. Review them with CALLS.
+
+RULE 'cpp-std-abort'
+  WHEN CALLEE = 'std::abort'
+  EMIT 'Abnormal termination skips destructors and exit handlers. Pending writes can be lost.';
+
+RULE 'cpp-std-terminate'
+  WHEN CALLEE = 'std::terminate'
+  EMIT 'Invokes the terminate handler. The default handler aborts the process without normal cleanup.';
